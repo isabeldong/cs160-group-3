@@ -41,6 +41,7 @@ struct RecipientsListView: View {
             }
             .searchable(text: $query, prompt: "Name or address")
             .navigationTitle("Recipients")
+            .refreshable { await store.reload() }
             .coordinatorDestinations()
         }
     }

@@ -37,6 +37,7 @@ struct CoverageView: View {
             }
             .background(Theme.background)
             .navigationTitle("Coverage")
+            .refreshable { await store.reload() }
             .sheet(item: $assigning) { AssignVolunteerView(shiftID: $0.id) }
             .coordinatorDestinations()
         }

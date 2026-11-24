@@ -12,8 +12,13 @@ struct SampleData {
 
     static let coordinatorEmail = "dana@demo.org"
     static let volunteerEmail = "jordan@demo.org"
+    /// Password of the demo sign-ins created by `supabase/migrations/*_demo_accounts.sql`.
+    static let demoPassword = "mealsdemo"
 
-    static func make(now: Date = .now) -> SampleData {
+    /// - Parameter existingIDs: profile ids already in the database, by email, so demo
+    ///   people line up with existing accounts instead of duplicating them.
+    static func make(now: Date = .now, existingIDs: [String: UUID] = [:]) -> SampleData {
+        func idFor(_ email: String) -> UUID { existingIDs[email] ?? UUID() }
         let cal = Calendar.current
         let today = cal.startOfDay(for: now)
         func day(_ offset: Int) -> Date { cal.date(byAdding: .day, value: offset, to: today)! }
@@ -22,27 +27,27 @@ struct SampleData {
         }
 
         // MARK: People
-        let dana = Person(name: "Dana Reyes", email: coordinatorEmail, phone: "(510) 555-0142", role: .coordinator)
-        var jordan = Person(name: "Jordan Lee", email: volunteerEmail, phone: "(510) 555-0118", role: .volunteer,
+        let dana = Person(id: idFor(coordinatorEmail), name: "Dana Reyes", email: coordinatorEmail, phone: "(510) 555-0142", role: .coordinator)
+        var jordan = Person(id: idFor(volunteerEmail), name: "Jordan Lee", email: volunteerEmail, phone: "(510) 555-0118", role: .volunteer,
                             availability: DayAvailability.week(available: [2, 4, 6, 7]),
                             availabilityNote: "Prefers North Berkeley routes.")
         jordan.availability = jordan.availability.map { d in
             var d = d; if d.weekday == 7 { d.note = "Before noon" }; return d
         }
-        let sam = Person(name: "Sam Patel", email: "sam@demo.org", phone: "(510) 555-0163", role: .volunteer,
+        let sam = Person(id: idFor("sam@demo.org"), name: "Sam Patel", email: "sam@demo.org", phone: "(510) 555-0163", role: .volunteer,
                          availability: DayAvailability.week(available: [3, 5, 7]))
-        let priya = Person(name: "Priya Nair", email: "priya@demo.org", phone: "(510) 555-0177", role: .volunteer,
+        let priya = Person(id: idFor("priya@demo.org"), name: "Priya Nair", email: "priya@demo.org", phone: "(510) 555-0177", role: .volunteer,
                            availability: DayAvailability.week(available: [2, 3, 4, 5, 6]),
                            availabilityNote: "Away Dec 20 – Jan 3.")
-        let marcus = Person(name: "Marcus Chen", email: "marcus@demo.org", phone: "(510) 555-0109", role: .volunteer,
+        let marcus = Person(id: idFor("marcus@demo.org"), name: "Marcus Chen", email: "marcus@demo.org", phone: "(510) 555-0109", role: .volunteer,
                             availability: DayAvailability.week(available: [2, 3, 4]))
-        var elena = Person(name: "Elena García", email: "elena@demo.org", phone: "(510) 555-0185", role: .volunteer,
+        var elena = Person(id: idFor("elena@demo.org"), name: "Elena García", email: "elena@demo.org", phone: "(510) 555-0185", role: .volunteer,
                            availability: DayAvailability.week(available: [3, 4, 5, 6]),
                            availabilityNote: "Delivers by bike — shorter routes work best.")
         elena.availability = elena.availability.map { d in
             var d = d; if d.weekday == 6 { d.note = "After 10:30" }; return d
         }
-        let tom = Person(name: "Tom Becker", email: "tom@demo.org", phone: "(510) 555-0131", role: .volunteer,
+        let tom = Person(id: idFor("tom@demo.org"), name: "Tom Becker", email: "tom@demo.org", phone: "(510) 555-0131", role: .volunteer,
                          availability: DayAvailability.week(available: [1, 2, 7]))
 
         // MARK: Recipients

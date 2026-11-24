@@ -1,86 +1,183 @@
 import Foundation
 import Observation
+import Supabase
 
-/// The shared record. Volunteers and coordinators read the same recipients,
-/// so a change the coordinator confirms reaches whoever delivers next.
+/// The shared record, backed by Supabase. Volunteers and coordinators read the
+/// same recipients, so a change the coordinator confirms reaches whoever
+/// delivers next — live, via Realtime.
+///
+/// Mutations update local state immediately (so the UI stays snappy with a bag
+/// in one hand), then write to Supabase. If a write fails, the error is shown
+/// and the data is reloaded from the server.
+@MainActor
 @Observable
 final class AppStore {
+    enum Phase { case starting, signedOut, loading, ready }
+
+    var phase: Phase = .starting
     var people: [Person] = []
     var recipients: [Recipient] = []
     var routes: [Route] = []
     var shifts: [Shift] = []
     var reports: [DeliveryReport] = []
     var currentUserID: UUID?
+    var errorMessage: String?
+    var isWorking = false
 
-    private static let seedVersion = 1
+    private var authUserID: UUID?
+    private var started = false
+    private var channel: RealtimeChannelV2?
+    private var realtimeTask: Task<Void, Never>?
+    private var pendingReload: Task<Void, Never>?
 
-    private struct Snapshot: Codable {
-        var seedVersion: Int
-        var people: [Person]
-        var recipients: [Recipient]
-        var routes: [Route]
-        var shifts: [Shift]
-        var reports: [DeliveryReport]
-        var currentUserID: UUID?
-    }
+    // MARK: - Session lifecycle
 
-    private static var fileURL: URL {
-        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("meals-helper-state.json")
-    }
-
-    init(inMemory: Bool = false) {
-        if !inMemory, let data = try? Data(contentsOf: Self.fileURL),
-           let snap = try? JSONDecoder().decode(Snapshot.self, from: data),
-           snap.seedVersion == Self.seedVersion {
-            people = snap.people
-            recipients = snap.recipients
-            routes = snap.routes
-            shifts = snap.shifts
-            reports = snap.reports
-            currentUserID = snap.currentUserID
-        } else {
-            apply(SampleData.make())
-        }
-        isPersistent = !inMemory
-        #if DEBUG
-        // Launch with `-demoEmail someone@demo.org` to start signed in (handy for screenshots).
-        if let email = UserDefaults.standard.string(forKey: "demoEmail") { signIn(email: email) }
-        #endif
-    }
-
-    private var isPersistent = true
-
-    private func apply(_ data: SampleData) {
-        people = data.people
-        recipients = data.recipients
-        routes = data.routes
-        shifts = data.shifts
-        reports = data.reports
-    }
-
-    private func save() {
-        guard isPersistent else { return }
-        let snap = Snapshot(seedVersion: Self.seedVersion, people: people, recipients: recipients,
-                            routes: routes, shifts: shifts, reports: reports, currentUserID: currentUserID)
-        if let data = try? JSONEncoder().encode(snap) {
-            try? data.write(to: Self.fileURL, options: .atomic)
+    /// Follows the auth session for the app's lifetime. Call once from the root view.
+    func start() async {
+        guard !started else { return }
+        started = true
+        for await (event, session) in supabase.auth.authStateChanges {
+            if let session, event != .signedOut {
+                if authUserID != session.user.id {
+                    authUserID = session.user.id
+                    await enterSession()
+                }
+            } else if event == .initialSession || event == .signedOut {
+                await leaveSession()
+                #if DEBUG
+                if event == .initialSession, let email = UserDefaults.standard.string(forKey: "demoEmail"), !email.isEmpty {
+                    try? await signIn(email: email, password: SampleData.demoPassword)
+                }
+                #endif
+            }
         }
     }
 
-    /// Restores the demo data but keeps the current user signed in if they still exist.
-    func resetDemoData() {
-        let email = currentUser?.email
-        apply(SampleData.make())
-        currentUserID = people.first { $0.email == email }?.id
-        save()
+    private func enterSession() async {
+        phase = .loading
+        await reload()
+        await subscribeToChanges()
+        phase = .ready
+    }
+
+    private func leaveSession() async {
+        realtimeTask?.cancel()
+        realtimeTask = nil
+        if let channel { await supabase.removeChannel(channel) }
+        channel = nil
+        authUserID = nil
+        currentUserID = nil
+        people = []; recipients = []; routes = []; shifts = []; reports = []
+        phase = .signedOut
+    }
+
+    /// Fetches everything this user is allowed to see (row-level security decides what that is).
+    func reload() async {
+        do {
+            async let profileRows: [Rows.Profile] = supabase.from("profiles").select().execute().value
+            async let recipientRows: [Rows.Recipient] = supabase.from("recipients").select().execute().value
+            async let noteRows: [Rows.Note] = supabase.from("instruction_notes").select().execute().value
+            async let routeRows: [Rows.Route] = supabase.from("routes").select().order("number").execute().value
+            async let shiftRows: [Rows.Shift] = supabase.from("shifts").select().order("date").execute().value
+            async let reportRows: [Rows.Report] = supabase.from("delivery_reports").select().execute().value
+
+            let (p, r, n, ro, s, re) = try await (profileRows, recipientRows, noteRows, routeRows, shiftRows, reportRows)
+
+            let notesByRecipient = Dictionary(grouping: n, by: \.recipient_id)
+            people = p.map(Person.init)
+            recipients = r.map { row in
+                Recipient(row, notes: (notesByRecipient[row.id] ?? []).compactMap(InstructionNote.init))
+            }
+            routes = ro.map(Route.init)
+            shifts = s.map(Shift.init)
+            reports = re.compactMap(DeliveryReport.init)
+            currentUserID = people.first { $0.userID != nil && $0.userID == authUserID }?.id
+        } catch {
+            show(error)
+        }
+    }
+
+    private func subscribeToChanges() async {
+        guard channel == nil else { return }
+        let channel = supabase.channel("meals-helper")
+        let changes = channel.postgresChange(AnyAction.self, schema: "public")
+        do {
+            try await channel.subscribeWithError()
+        } catch {
+            return // Realtime is a nice-to-have; pull to refresh still works.
+        }
+        self.channel = channel
+        realtimeTask = Task { [weak self] in
+            for await _ in changes {
+                self?.scheduleReload()
+            }
+        }
+    }
+
+    /// Coalesces bursts of change events (e.g. a demo reset) into one reload.
+    private func scheduleReload() {
+        pendingReload?.cancel()
+        pendingReload = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            await self?.reload()
+        }
+    }
+
+    private func show(_ error: Error) {
+        if error is CancellationError { return }
+        errorMessage = friendlyMessage(error)
+    }
+
+    /// Runs a server write in the background; on failure, shows why and resyncs.
+    private func sync(_ operation: @escaping () async throws -> Void) {
+        Task {
+            do {
+                try await operation()
+            } catch {
+                show(error)
+                await reload()
+            }
+        }
+    }
+
+    // MARK: - Auth
+
+    func signIn(email: String, password: String) async throws {
+        try await supabase.auth.signIn(
+            email: email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+            password: password)
+    }
+
+    /// Creates the account. Returns `true` if the user must confirm their email before signing in.
+    func signUp(_ person: Person, password: String) async throws -> Bool {
+        let availability: [AnyJSON] = person.availability.map {
+            .object(["weekday": .integer($0.weekday), "isAvailable": .bool($0.isAvailable), "note": .string($0.note)])
+        }
+        let response = try await supabase.auth.signUp(
+            email: person.email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+            password: password,
+            data: [
+                "name": .string(person.name),
+                "phone": .string(person.phone),
+                "role": .string(person.role.rawValue),
+                "availability": .array(availability),
+                "availability_note": .string(person.availabilityNote),
+            ])
+        return response.session == nil
+    }
+
+    func signOut() {
+        Task { try? await supabase.auth.signOut() }
     }
 
     // MARK: - Lookups
 
     var currentUser: Person? { person(currentUserID) }
-    var coordinator: Person? { people.first { $0.role == .coordinator } }
+    var isCoordinator: Bool { currentUser?.role == .coordinator }
+    var coordinator: Person? {
+        people.filter { $0.role == .coordinator }.sorted { ($0.userID != nil ? 0 : 1) < ($1.userID != nil ? 0 : 1) }.first
+    }
     var volunteers: [Person] { people.filter { $0.role == .volunteer }.sorted { $0.name < $1.name } }
 
     func person(_ id: UUID?) -> Person? { id.flatMap { id in people.first { $0.id == id } } }
@@ -93,37 +190,18 @@ final class AppStore {
 
     private var today: Date { Calendar.current.startOfDay(for: .now) }
 
-    // MARK: - Auth
+    // MARK: - Profile
 
-    @discardableResult
-    func signIn(email: String) -> Bool {
-        let normalized = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard let person = people.first(where: { $0.email.lowercased() == normalized }) else { return false }
-        currentUserID = person.id
-        save()
-        return true
-    }
-
-    func emailExists(_ email: String) -> Bool {
-        let normalized = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return people.contains { $0.email.lowercased() == normalized }
-    }
-
-    func signUp(_ person: Person) {
-        people.append(person)
-        currentUserID = person.id
-        save()
-    }
-
-    func signOut() {
-        currentUserID = nil
-        save()
-    }
-
-    func updateProfile(_ person: Person) {
-        guard let i = people.firstIndex(where: { $0.id == person.id }) else { return }
-        people[i] = person
-        save()
+    func updateAvailability(for personID: UUID, days: [DayAvailability], note: String) {
+        guard let i = people.firstIndex(where: { $0.id == personID }) else { return }
+        people[i].availability = days
+        people[i].availabilityNote = note
+        sync {
+            try await supabase.from("profiles")
+                .update(["availability": try AnyJSON(days), "availability_note": .string(note)] as [String: AnyJSON])
+                .eq("id", value: personID)
+                .execute()
+        }
     }
 
     // MARK: - Shifts (volunteer)
@@ -155,32 +233,41 @@ final class AppStore {
     private func mutateShift(_ id: UUID, _ body: (inout Shift) -> Void) {
         guard let i = shifts.firstIndex(where: { $0.id == id }) else { return }
         body(&shifts[i])
-        save()
     }
 
-    func checkIn(_ shiftID: UUID) { mutateShift(shiftID) { $0.checkedInAt = .now } }
+    func checkIn(_ shiftID: UUID) {
+        mutateShift(shiftID) { $0.checkedInAt = .now }
+        sync { try await supabase.rpc("check_in", params: Rows.ShiftParam(shift_id: shiftID)).execute() }
+    }
 
     func requestSwap(_ shiftID: UUID, reason: String, preferredDate: Date?) {
         mutateShift(shiftID) { $0.swapRequest = SwapRequest(reason: reason, preferredDate: preferredDate, requestedAt: .now) }
+        sync {
+            try await supabase.rpc("request_swap", params: Rows.SwapParams(shift_id: shiftID, reason: reason,
+                                                                            preferred_date: preferredDate)).execute()
+        }
     }
 
     func cancelSwap(_ shiftID: UUID) {
         mutateShift(shiftID) { $0.swapRequest = nil; $0.claimantID = nil }
+        sync { try await supabase.rpc("cancel_swap", params: Rows.ShiftParam(shift_id: shiftID)).execute() }
     }
 
-    func claim(_ shiftID: UUID, by personID: UUID) { mutateShift(shiftID) { $0.claimantID = personID } }
+    func claim(_ shiftID: UUID, by personID: UUID) {
+        mutateShift(shiftID) { $0.claimantID = personID }
+        sync { try await supabase.rpc("claim_shift", params: Rows.ShiftParam(shift_id: shiftID)).execute() }
+    }
 
-    func withdrawClaim(_ shiftID: UUID) { mutateShift(shiftID) { $0.claimantID = nil } }
+    func withdrawClaim(_ shiftID: UUID) {
+        mutateShift(shiftID) { $0.claimantID = nil }
+        sync { try await supabase.rpc("withdraw_claim", params: Rows.ShiftParam(shift_id: shiftID)).execute() }
+    }
 
     func completeShift(_ shiftID: UUID, feedback: ShiftFeedback?) {
         mutateShift(shiftID) { $0.completedAt = .now; $0.feedback = feedback }
-    }
-
-    func updateAvailability(for personID: UUID, days: [DayAvailability], note: String) {
-        guard let i = people.firstIndex(where: { $0.id == personID }) else { return }
-        people[i].availability = days
-        people[i].availabilityNote = note
-        save()
+        sync {
+            try await supabase.rpc("complete_shift", params: Rows.CompleteParams(shift_id: shiftID, feedback: feedback)).execute()
+        }
     }
 
     // MARK: - Shifts (coordinator)
@@ -199,6 +286,16 @@ final class AppStore {
         upcomingShifts(days: days).filter { $0.coverage.needsAttention }
     }
 
+    private func pushCoverage(_ shiftID: UUID) {
+        guard let s = shift(shiftID) else { return }
+        let values: [String: AnyJSON] = [
+            "volunteer_id": .id(s.volunteerID),
+            "claimant_id": .id(s.claimantID),
+            "swap_request": s.swapRequest == nil ? .null : ((try? AnyJSON(s.swapRequest)) ?? .null),
+        ]
+        sync { try await supabase.from("shifts").update(values).eq("id", value: shiftID).execute() }
+    }
+
     func approveClaim(_ shiftID: UUID) {
         mutateShift(shiftID) { s in
             guard let claimant = s.claimantID else { return }
@@ -206,9 +303,13 @@ final class AppStore {
             s.claimantID = nil
             s.swapRequest = nil
         }
+        pushCoverage(shiftID)
     }
 
-    func declineClaim(_ shiftID: UUID) { mutateShift(shiftID) { $0.claimantID = nil } }
+    func declineClaim(_ shiftID: UUID) {
+        mutateShift(shiftID) { $0.claimantID = nil }
+        pushCoverage(shiftID)
+    }
 
     func assign(_ shiftID: UUID, to personID: UUID?) {
         mutateShift(shiftID) { s in
@@ -216,6 +317,7 @@ final class AppStore {
             s.claimantID = nil
             s.swapRequest = nil
         }
+        pushCoverage(shiftID)
     }
 
     func shiftCount(for personID: UUID, inWeekOf date: Date) -> Int {
@@ -249,7 +351,7 @@ final class AppStore {
 
     func record(_ report: DeliveryReport) {
         reports.append(report)
-        save()
+        sync { try await supabase.from("delivery_reports").insert(report.row).execute() }
     }
 
     var openIssues: [DeliveryReport] {
@@ -262,13 +364,20 @@ final class AppStore {
 
     func resolve(_ reportID: UUID, resolution: String) {
         guard let i = reports.firstIndex(where: { $0.id == reportID }) else { return }
-        reports[i].resolvedAt = .now
+        let now = Date.now
+        reports[i].resolvedAt = now
         reports[i].resolution = resolution
-        save()
+        sync {
+            try await supabase.from("delivery_reports")
+                .update(["resolved_at": .date(now), "resolution": .string(resolution)] as [String: AnyJSON])
+                .eq("id", value: reportID)
+                .execute()
+        }
     }
 
     var recentFeedback: [Shift] {
-        shifts.filter { $0.feedback != nil }.sorted { ($0.feedback?.submittedAt ?? .distantPast) > ($1.feedback?.submittedAt ?? .distantPast) }
+        shifts.filter { $0.feedback != nil }
+            .sorted { ($0.feedback?.submittedAt ?? .distantPast) > ($1.feedback?.submittedAt ?? .distantPast) }
     }
 
     // MARK: - Instructions (shared recipient record)
@@ -276,7 +385,6 @@ final class AppStore {
     private func mutateRecipient(_ id: UUID, _ body: (inout Recipient) -> Void) {
         guard let i = recipients.firstIndex(where: { $0.id == id }) else { return }
         body(&recipients[i])
-        save()
     }
 
     var recipientsNeedingReview: [Recipient] { recipients.filter(\.needsReview) }
@@ -284,44 +392,74 @@ final class AppStore {
     /// A volunteer reports that an instruction looks wrong. It stays pending
     /// (and visible next to the current one) until the coordinator confirms.
     func suggestInstruction(recipientID: UUID, kind: InstructionKind, text: String, author: String) {
-        mutateRecipient(recipientID) {
-            $0.notes.append(InstructionNote(kind: kind, text: text, status: .pending, source: .volunteer,
-                                            author: author, createdAt: .now))
-        }
+        let note = InstructionNote(kind: kind, text: text, status: .pending, source: .volunteer,
+                                   author: author, createdAt: .now)
+        mutateRecipient(recipientID) { $0.notes.append(note) }
+        sync { try await supabase.from("instruction_notes").insert(note.row(recipientID: recipientID)).execute() }
+    }
+
+    /// Supersedes every other active note of `kind` on the server.
+    private func supersedeOthers(recipientID: UUID, kind: InstructionKind, except keep: UUID?) async throws {
+        var query = try supabase.from("instruction_notes")
+            .update(["status": AnyJSON.string(NoteStatus.superseded.rawValue)])
+            .eq("recipient_id", value: recipientID)
+            .eq("kind", value: kind.rawValue)
+            .neq("status", value: NoteStatus.superseded.rawValue)
+        if let keep { query = query.neq("id", value: keep) }
+        try await query.execute()
     }
 
     /// Coordinator keeps one existing note; every other active note of that kind is superseded.
     func confirm(noteID: UUID, recipientID: UUID, by name: String) {
+        guard let kind = recipient(recipientID)?.notes.first(where: { $0.id == noteID })?.kind else { return }
+        let now = Date.now
         mutateRecipient(recipientID) { r in
-            guard let note = r.notes.first(where: { $0.id == noteID }) else { return }
-            for i in r.notes.indices where r.notes[i].kind == note.kind && r.notes[i].status != .superseded {
+            for i in r.notes.indices where r.notes[i].kind == kind && r.notes[i].status != .superseded {
                 if r.notes[i].id == noteID {
                     r.notes[i].status = .confirmed
                     r.notes[i].confirmedBy = name
-                    r.notes[i].confirmedAt = .now
+                    r.notes[i].confirmedAt = now
                 } else {
                     r.notes[i].status = .superseded
                 }
             }
+        }
+        sync {
+            try await self.supersedeOthers(recipientID: recipientID, kind: kind, except: noteID)
+            try await supabase.from("instruction_notes")
+                .update(["status": .string(NoteStatus.confirmed.rawValue), "confirmed_by": .string(name),
+                         "confirmed_at": .date(now)] as [String: AnyJSON])
+                .eq("id", value: noteID)
+                .execute()
         }
     }
 
     /// Coordinator publishes a new confirmed instruction, replacing the current ones of that kind.
     func publish(recipientID: UUID, kind: InstructionKind, text: String, source: NoteSource,
                  originalText: String?, by name: String) {
+        let note = InstructionNote(kind: kind, text: text, status: .confirmed, source: source, author: name,
+                                   createdAt: .now, confirmedBy: name, confirmedAt: .now, originalText: originalText)
         mutateRecipient(recipientID) { r in
             for i in r.notes.indices where r.notes[i].kind == kind && r.notes[i].status != .superseded {
                 r.notes[i].status = .superseded
             }
-            r.notes.append(InstructionNote(kind: kind, text: text, status: .confirmed, source: source, author: name,
-                                           createdAt: .now, confirmedBy: name, confirmedAt: .now,
-                                           originalText: originalText))
+            r.notes.append(note)
+        }
+        sync {
+            try await self.supersedeOthers(recipientID: recipientID, kind: kind, except: nil)
+            try await supabase.from("instruction_notes").insert(note.row(recipientID: recipientID)).execute()
         }
     }
 
     func dismiss(noteID: UUID, recipientID: UUID) {
         mutateRecipient(recipientID) { r in
             if let i = r.notes.firstIndex(where: { $0.id == noteID }) { r.notes[i].status = .superseded }
+        }
+        sync {
+            try await supabase.from("instruction_notes")
+                .update(["status": AnyJSON.string(NoteStatus.superseded.rawValue)])
+                .eq("id", value: noteID)
+                .execute()
         }
     }
 
@@ -330,5 +468,43 @@ final class AppStore {
             $0.dietaryNotes = dietary
             $0.accessibilityNotes = accessibility
         }
+        sync {
+            try await supabase.from("recipients")
+                .update(["dietary_notes": .array(dietary.map(AnyJSON.string)),
+                         "accessibility_notes": .array(accessibility.map(AnyJSON.string))] as [String: AnyJSON])
+                .eq("id", value: recipientID)
+                .execute()
+        }
+    }
+
+    // MARK: - Demo data (coordinators)
+
+    /// Replaces all routes, recipients, shifts and reports with the fictional demo set,
+    /// dated relative to today. Demo people are matched to existing profiles by email.
+    func loadDemoData() async {
+        guard isCoordinator else { return }
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            let none = "00000000-0000-0000-0000-000000000000"
+            try await supabase.from("delivery_reports").delete().neq("id", value: none).execute()
+            try await supabase.from("shifts").delete().neq("id", value: none).execute()
+            try await supabase.from("routes").delete().neq("id", value: none).execute()
+            try await supabase.from("recipients").delete().neq("id", value: none).execute()
+
+            let existing = Dictionary(people.map { ($0.email.lowercased(), $0.id) }, uniquingKeysWith: { a, _ in a })
+            let data = SampleData.make(existingIDs: existing)
+
+            try await supabase.from("profiles").upsert(data.people.map(\.write), onConflict: "id").execute()
+            try await supabase.from("recipients").insert(data.recipients.map(\.row)).execute()
+            let notes = data.recipients.flatMap { r in r.notes.map { $0.row(recipientID: r.id) } }
+            try await supabase.from("instruction_notes").insert(notes).execute()
+            try await supabase.from("routes").insert(data.routes.map(\.row)).execute()
+            try await supabase.from("shifts").insert(data.shifts.map(\.row)).execute()
+            try await supabase.from("delivery_reports").insert(data.reports.map(\.row)).execute()
+        } catch {
+            show(error)
+        }
+        await reload()
     }
 }

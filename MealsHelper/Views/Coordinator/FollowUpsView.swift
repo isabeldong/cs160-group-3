@@ -50,6 +50,7 @@ struct FollowUpsView: View {
                 }
             }
             .navigationTitle("Follow-ups")
+            .refreshable { await store.reload() }
             .coordinatorDestinations()
         }
     }

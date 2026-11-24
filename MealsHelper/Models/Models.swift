@@ -39,6 +39,8 @@ struct DayAvailability: Codable, Hashable, Identifiable {
 
 struct Person: Identifiable, Codable, Hashable {
     var id = UUID()
+    /// The Supabase auth user this profile belongs to (nil for people a coordinator added).
+    var userID: UUID? = nil
     var name: String
     var email: String
     var phone: String
@@ -361,7 +363,7 @@ struct DeliveryReport: Identifiable, Codable, Hashable {
     var id = UUID()
     var shiftID: UUID
     var recipientID: UUID
-    var volunteerID: UUID
+    var volunteerID: UUID?
     var outcome: DeliveryOutcome
     var note: String
     var timestamp: Date

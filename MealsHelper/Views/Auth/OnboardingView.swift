@@ -14,7 +14,10 @@ struct OnboardingView: View {
     @State private var phone = ""
     @State private var days = DayAvailability.week()
     @State private var availabilityNote = ""
+    @State private var password = ""
     @State private var emailError: String?
+    @State private var isSubmitting = false
+    @State private var confirmationSentTo: String?
 
     private var steps: [Step] {
         role == .volunteer ? Step.allCases : [.role, .details, .ready]
@@ -24,6 +27,15 @@ struct OnboardingView: View {
 
     var body: some View {
         NavigationStack {
+            if let sentTo = confirmationSentTo {
+                ConfirmEmailView(email: sentTo) { dismiss() }
+            } else {
+                form
+            }
+        }
+    }
+
+    private var form: some View {
             VStack(spacing: 0) {
                 ProgressView(value: Double(stepIndex + 1), total: Double(steps.count))
                     .tint(Theme.accent)
@@ -46,9 +58,17 @@ struct OnboardingView: View {
                                             removal: .opacity))
                 }
 
-                Button(step == .ready ? "Get started" : "Continue", action: next)
+                if let emailError {
+                    Label(emailError, systemImage: "exclamationmark.circle.fill")
+                        .font(.footnote).foregroundStyle(Theme.danger)
+                        .padding(.horizontal, 24)
+                }
+                Button(action: next) {
+                    if isSubmitting { ProgressView().tint(.white) }
+                    else { Text(step == .ready ? "Create account" : "Continue") }
+                }
                     .buttonStyle(.bigPrimary)
-                    .disabled(!canContinue)
+                    .disabled(!canContinue || isSubmitting)
                     .padding(24)
             }
             .background(Theme.background)
@@ -63,7 +83,6 @@ struct OnboardingView: View {
                     }
                 }
             }
-        }
     }
 
     // MARK: Steps
@@ -102,13 +121,15 @@ struct OnboardingView: View {
                    ? "Your coordinator uses this to reach you about your routes."
                    : "Volunteers will see this when they need to reach you.")
             field("Full name", text: $name, content: .name)
-            VStack(alignment: .leading, spacing: 6) {
-                field("Email", text: $email, content: .emailAddress, keyboard: .emailAddress)
-                if let emailError {
-                    Text(emailError).font(.footnote).foregroundStyle(Theme.danger)
-                }
-            }
+            field("Email", text: $email, content: .emailAddress, keyboard: .emailAddress)
             field("Phone", text: $phone, content: .telephoneNumber, keyboard: .phonePad)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Password").font(.subheadline.weight(.semibold))
+                SecureField("At least 8 characters", text: $password)
+                    .textContentType(.newPassword)
+                    .padding(14)
+                    .background(Theme.card, in: .rect(cornerRadius: 14))
+            }
         }
     }
 
@@ -174,24 +195,31 @@ struct OnboardingView: View {
         switch step {
         case .details:
             !name.trimmingCharacters(in: .whitespaces).isEmpty && email.contains("@") && email.contains(".")
+                && password.count >= 8
         default: true
         }
     }
 
     private func next() {
-        if step == .details {
-            if store.emailExists(email) {
-                emailError = "An account with this email already exists. Try signing in instead."
-                return
-            }
-            emailError = nil
-        }
+        emailError = nil
         if step == .ready {
-            store.signUp(Person(name: name.trimmingCharacters(in: .whitespaces),
+            let person = Person(name: name.trimmingCharacters(in: .whitespaces),
                                 email: email.trimmingCharacters(in: .whitespaces).lowercased(),
                                 phone: phone, role: role,
-                                availability: days, availabilityNote: availabilityNote))
-            dismiss()
+                                availability: days, availabilityNote: availabilityNote)
+            isSubmitting = true
+            Task {
+                do {
+                    if try await store.signUp(person, password: password) {
+                        withAnimation { confirmationSentTo = person.email }
+                    } else {
+                        dismiss() // Signed in right away; the root view switches to the app.
+                    }
+                } catch {
+                    emailError = friendlyMessage(error)
+                }
+                isSubmitting = false
+            }
             return
         }
         withAnimation(.smooth) { step = steps[stepIndex + 1] }
@@ -234,5 +262,26 @@ struct AvailabilityEditor: View {
                     .background(Theme.card, in: .rect(cornerRadius: 14))
             }
         }
+    }
+}
+
+private struct ConfirmEmailView: View {
+    var email: String
+    var done: () -> Void
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Spacer()
+            IconBadge(systemName: "envelope.badge.fill", size: 88)
+            Text("Check your email").font(.largeTitle.bold())
+            Text("We sent a confirmation link to **\(email)**. Tap it, then come back and sign in.")
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button("Back to sign in", action: done)
+                .buttonStyle(.bigPrimary)
+        }
+        .padding(24)
+        .background(Theme.background)
     }
 }

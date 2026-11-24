@@ -2,7 +2,31 @@
 
 SwiftUI iOS app for East Bay Meals on Wheels volunteers and coordinators (CS160 Group 3, "Go Bears").
 
-Open `MealsHelper.xcodeproj` in Xcode 26+ and run on an iOS 26 simulator or device. On the welcome screen, tap **Volunteer** or **Coordinator** under "Explore the demo", or sign in with `jordan@demo.org` / `dana@demo.org`. All recipients, people, and phone numbers are fictional.
+Open `MealsHelper.xcodeproj` in Xcode 26+ and run on an iOS 26 simulator or device. Xcode fetches the `supabase-swift` package on first open.
+
+## Backend (Supabase)
+
+The app talks to the Supabase project `ieimbjeewtisktomsuws` (URL and publishable key in `MealsHelper/Services/SupabaseService.swift`). The schema is in `supabase/migrations/`:
+
+- `…_schema.sql`: tables, row-level security, volunteer shift functions, realtime.
+- `…_demo_accounts.sql`: two demo sign-ins, `jordan@demo.org` (volunteer) and `dana@demo.org` (coordinator). The password for both is `mealsdemo`.
+
+The GitHub integration applies these migrations when they're pushed to `main`. You can also paste them, in order, into the dashboard's SQL editor. Then:
+
+1. Sign in as the coordinator (welcome screen → **Coordinator**) and tap **Load demo data** on the Overview. This loads 3 routes, 12 fictional recipients, and two weeks of shifts dated from today. **Profile → Reset demo data** reloads them later.
+2. Sign in as the volunteer on another simulator or phone. Changes sync live between them through Supabase Realtime.
+
+**Access rules:**
+- Coordinators can read and write everything.
+- Volunteers see the schedule but only see recipients on routes they're assigned to.
+- Volunteers change shifts only through the `check_in`, `request_swap`, `claim_shift`, and similar functions.
+- Coordinators confirm pickups.
+
+**Sign-up:** new accounts use email and password. Email confirmation is on by default, so new users must tap the link in their email before signing in. To skip that while testing, turn off **Authentication → Providers → Email → Confirm email**.
+
+**Before using real data:**
+- Delete the demo users.
+- Change the rule that lets anyone sign up as a coordinator. It's in `handle_new_user` in the schema migration.
 
 ## How the design maps to our top 5 needs
 
@@ -24,8 +48,8 @@ We kept the in-person check-in at pickup: the Today screen shows a check-in step
 MealsHelper/
   App/            App entry + role-based root
   Models/         Domain models, demo seed data
-  Store/          AppStore: the shared record, persisted to JSON in Application Support
-  Services/       Speech transcription, instruction drafter
+  Store/          AppStore: the shared record, synced with Supabase (optimistic writes + realtime)
+  Services/       Supabase client & row mapping, speech transcription, instruction drafter
   Views/
     Auth/         Welcome, sign-in, sign-up onboarding
     Volunteer/    Today, route map, stop detail, outcome reporting, shifts & swaps
@@ -33,4 +57,4 @@ MealsHelper/
     Shared/       Theme, components, profile
 ```
 
-Data is local to the device (no backend yet). **Profile → Reset demo data** restores the seed. Debug builds accept `-demoEmail <email>` and `-demoStop <n>` launch arguments for screenshots.
+Debug builds accept `-demoEmail <email>` (signs in with the demo password) and `-demoStop <n>` launch arguments for screenshots.

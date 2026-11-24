@@ -25,6 +25,7 @@ struct TodayView: View {
             }
             .background(Theme.background)
             .navigationTitle("Today")
+            .refreshable { await store.reload() }
             .navigationDestination(for: StopRef.self) { ref in
                 StopDetailView(shiftID: ref.shiftID, recipientID: ref.recipientID)
             }

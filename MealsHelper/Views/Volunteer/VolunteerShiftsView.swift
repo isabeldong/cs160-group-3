@@ -13,6 +13,7 @@ struct VolunteerShiftsView: View {
                 }
             }
             .navigationTitle("Shifts")
+            .refreshable { await store.reload() }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {

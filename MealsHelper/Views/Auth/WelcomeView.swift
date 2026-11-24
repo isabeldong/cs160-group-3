@@ -4,6 +4,7 @@ struct WelcomeView: View {
     @Environment(AppStore.self) private var store
     @State private var showSignUp = false
     @State private var showSignIn = false
+    @State private var signingInAs: String?
 
     var body: some View {
         NavigationStack {
@@ -79,22 +80,38 @@ struct WelcomeView: View {
 
     private func demoButton(_ title: String, icon: String, email: String) -> some View {
         Button {
-            store.signIn(email: email)
+            Task {
+                signingInAs = email
+                do {
+                    try await store.signIn(email: email, password: SampleData.demoPassword)
+                } catch {
+                    store.errorMessage = friendlyMessage(error)
+                }
+                signingInAs = nil
+            }
         } label: {
-            Label(title, systemImage: icon)
-                .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(.thinMaterial, in: .capsule)
+            HStack(spacing: 8) {
+                if signingInAs == email { ProgressView() } else { Image(systemName: icon) }
+                Text(title)
+            }
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(.thinMaterial, in: .capsule)
         }
         .buttonStyle(.plain)
+        .disabled(signingInAs != nil)
     }
 }
 
 struct SignInView: View {
     @Environment(AppStore.self) private var store
     @State private var email = ""
+    @State private var password = ""
     @State private var error: String?
-    @FocusState private var focused: Bool
+    @State private var isSigningIn = false
+    @FocusState private var focus: Field?
+
+    enum Field { case email, password }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -104,30 +121,41 @@ struct SignInView: View {
                     .foregroundStyle(.secondary)
             }
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 10) {
                 TextField("you@example.org", text: $email)
                     .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .focused($focused)
+                    .focused($focus, equals: .email)
+                    .submitLabel(.next)
+                    .onSubmit { focus = .password }
                     .font(.title3)
                     .padding(16)
                     .background(Theme.card, in: .rect(cornerRadius: 14))
+                SecureField("Password", text: $password)
+                    .textContentType(.password)
+                    .focused($focus, equals: .password)
+                    .submitLabel(.go)
                     .onSubmit(signIn)
+                    .font(.title3)
+                    .padding(16)
+                    .background(Theme.card, in: .rect(cornerRadius: 14))
                 if let error {
                     Label(error, systemImage: "exclamationmark.circle.fill")
                         .font(.footnote).foregroundStyle(Theme.danger)
                 }
             }
 
-            Button("Continue", action: signIn)
-                .buttonStyle(.bigPrimary)
-                .disabled(email.isEmpty)
+            Button(action: signIn) {
+                if isSigningIn { ProgressView().tint(.white) } else { Text("Sign in") }
+            }
+            .buttonStyle(.bigPrimary)
+            .disabled(email.isEmpty || password.isEmpty || isSigningIn)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("Demo accounts").font(.footnote.weight(.semibold))
-                Text("\(SampleData.volunteerEmail) · volunteer\n\(SampleData.coordinatorEmail) · coordinator")
+                Text("\(SampleData.volunteerEmail) · volunteer\n\(SampleData.coordinatorEmail) · coordinator\npassword: \(SampleData.demoPassword)")
                     .font(.footnote.monospaced())
                     .foregroundStyle(.secondary)
             }
@@ -137,12 +165,20 @@ struct SignInView: View {
         }
         .padding(24)
         .background(Theme.background)
-        .onAppear { focused = true }
+        .onAppear { focus = .email }
     }
 
     private func signIn() {
-        if !store.signIn(email: email) {
-            error = "We couldn't find an account for that email."
+        guard !email.isEmpty, !password.isEmpty else { return }
+        isSigningIn = true
+        error = nil
+        Task {
+            do {
+                try await store.signIn(email: email, password: password)
+            } catch {
+                self.error = friendlyMessage(error)
+            }
+            isSigningIn = false
         }
     }
 }

@@ -65,19 +65,24 @@ struct ProfileView: View {
                     }
 
                     Section {
-                        Button("Reset demo data", systemImage: "arrow.counterclockwise") { confirmReset = true }
+                        if user.role == .coordinator {
+                            Button(store.isWorking ? "Resetting…" : "Reset demo data", systemImage: "arrow.counterclockwise") {
+                                confirmReset = true
+                            }
+                            .disabled(store.isWorking)
+                        }
                         Button("Sign out", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                             store.signOut()
                         }
                     } footer: {
-                        Text("\(Program.name) · Demo build. All recipients and contact details are fictional.")
+                        Text("\(Program.name) · Synced with Supabase. Demo recipients and contact details are fictional.")
                     }
                 }
                 .navigationTitle("Profile")
                 .confirmationDialog("Reset all demo data?", isPresented: $confirmReset, titleVisibility: .visible) {
-                    Button("Reset", role: .destructive) { store.resetDemoData() }
+                    Button("Reset for everyone", role: .destructive) { Task { await store.loadDemoData() } }
                 } message: {
-                    Text("Restores the sample routes, shifts and recipients. Changes you made will be lost.")
+                    Text("Replaces every route, recipient, shift and delivery report in the database with the sample set, dated from today. Everyone signed in will see the change.")
                 }
             }
         }

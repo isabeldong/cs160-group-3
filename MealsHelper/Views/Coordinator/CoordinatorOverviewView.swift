@@ -9,6 +9,7 @@ struct CoordinatorOverviewView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     greeting
+                    if store.routes.isEmpty { emptyState }
                     stats
                     SectionTitle(title: "Today's routes", trailing: Date.now.formatted(.dateTime.weekday(.wide).month().day()))
                     ForEach(store.shifts(on: .now)) { shift in
@@ -28,7 +29,23 @@ struct CoordinatorOverviewView: View {
             }
             .background(Theme.background)
             .navigationTitle("Overview")
+            .refreshable { await store.reload() }
             .coordinatorDestinations()
+        }
+    }
+
+    private var emptyState: some View {
+        Card(padding: 18) {
+            Label("No routes yet", systemImage: "map").font(.headline)
+            Text("Load the demo set — 3 routes, 12 fictional recipients and two weeks of shifts, dated from today — to try every part of the app. You can reset it later from Profile.")
+                .font(.subheadline).foregroundStyle(.secondary)
+            Button {
+                Task { await store.loadDemoData() }
+            } label: {
+                if store.isWorking { ProgressView().tint(.white) } else { Label("Load demo data", systemImage: "tray.and.arrow.down.fill") }
+            }
+            .buttonStyle(.bigPrimary)
+            .disabled(store.isWorking)
         }
     }
 
