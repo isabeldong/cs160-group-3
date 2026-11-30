@@ -1,0 +1,52 @@
+// https://nuxt.com/docs/api/configuration/nuxt-config
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  devtools: { enabled: true },
+
+  // The app is fully client-side (auth session lives in the browser, data comes from
+  // Supabase under row-level security). Server routes in server/ still deploy as
+  // Vercel functions.
+  ssr: false,
+
+  modules: ['@nuxtjs/tailwindcss'],
+  tailwindcss: { cssPath: '~/assets/css/main.css' },
+  css: ['leaflet/dist/leaflet.css'],
+
+  components: [{ path: '~/components', pathPrefix: false }],
+
+  runtimeConfig: {
+    // Server-only, read at runtime. Set ANTHROPIC_API_KEY (or NUXT_ANTHROPIC_API_KEY) in Vercel
+    // to turn on AI drafting of instructions; without it the app uses the rules-based drafter.
+    anthropicApiKey: '',
+    public: {
+      // Publishable keys, safe in the browser: row-level security protects the data.
+      // Override with NUXT_PUBLIC_SUPABASE_URL / NUXT_PUBLIC_SUPABASE_KEY.
+      supabaseUrl: 'https://ieimbjeewtisktomsuws.supabase.co',
+      supabaseKey: 'sb_publishable_X0ryeCz7Dms_A1sfzVrnAg_km9oDlWa',
+    },
+  },
+
+  app: {
+    head: {
+      title: 'Meals on Wheels Helper',
+      htmlAttrs: { lang: 'en' },
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'description', content: 'Current instructions for every stop. Covered routes for every day.' },
+        { name: 'theme-color', content: '#F2F2F7', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#000000', media: '(prefers-color-scheme: dark)' },
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
+        { name: 'mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
+        { name: 'apple-mobile-web-app-title', content: 'Meals Helper' },
+      ],
+      link: [
+        { rel: 'icon', type: 'image/png', href: '/icon-192.png' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+      ],
+    },
+  },
+
+  typescript: { strict: true },
+})

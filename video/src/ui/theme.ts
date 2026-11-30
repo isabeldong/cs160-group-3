@@ -1,4 +1,4 @@
-// Colors mirror MealsHelper/Views/Shared/Theme.swift and the app's AccentColor asset.
+// Colors mirror ios/MealsHelper/Views/Shared/Theme.swift and the app's AccentColor asset.
 export const theme = {
   accent: "#1C7366",
   attention: "#E87829",

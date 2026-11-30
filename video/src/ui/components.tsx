@@ -2,7 +2,7 @@ import React from "react";
 import { Icon, IconName } from "./Icon";
 import { theme, tint, type } from "./theme";
 
-// React versions of MealsHelper/Views/Shared/Components.swift.
+// React versions of ios/MealsHelper/Views/Shared/Components.swift.
 
 export const Card: React.FC<{
   children: React.ReactNode;

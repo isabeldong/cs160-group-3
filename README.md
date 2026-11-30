@@ -1,20 +1,35 @@
 # Meals on Wheels Helper
 
-SwiftUI iOS app for East Bay Meals on Wheels volunteers and coordinators (CS160 Group 3, "Go Bears").
+An app for East Bay Meals on Wheels volunteers and coordinators (CS160 Group 3, "Go Bears"). It runs on iOS (SwiftUI) and in any browser (Nuxt). Both clients share one Supabase backend, so a change made on the web shows up live on the phone, and the other way round.
 
-Open `MealsHelper.xcodeproj` in Xcode 26+ and run on an iOS 26 simulator or device. Xcode fetches the `supabase-swift` package on first open.
+| Folder | What it is |
+| --- | --- |
+| `ios/` | SwiftUI app. Open `ios/MealsHelper.xcodeproj` in Xcode 26+ and run on an iOS 26 simulator or device. Xcode fetches the `supabase-swift` package on first open. |
+| `web/` | Nuxt 3 + TypeScript + Tailwind website for phones, tablets and desktops, installable to the home screen, deployable to Vercel. See [`web/README.md`](web/README.md). |
+| `supabase/` | Database schema, row-level security and demo accounts, shared by both apps. |
+| `video/` | Remotion project for the demo video. |
+
+## Website quick start
+
+```bash
+cd web
+npm install
+npm run dev        # http://localhost:3000
+```
+
+To deploy on Vercel, import the repo and set **Root Directory** to `web`. Vercel detects Nuxt and needs nothing else. Details are in [`web/README.md`](web/README.md).
 
 ## Backend (Supabase)
 
-The app talks to the Supabase project `ieimbjeewtisktomsuws` (URL and publishable key in `MealsHelper/Services/SupabaseService.swift`). The schema is in `supabase/migrations/`:
+The app talks to the Supabase project `ieimbjeewtisktomsuws` (URL and publishable key in `ios/MealsHelper/Services/SupabaseService.swift` and `web/nuxt.config.ts`). The schema is in `supabase/migrations/`:
 
 - `…_schema.sql`: tables, row-level security, volunteer shift functions, realtime.
 - `…_demo_accounts.sql`: two demo sign-ins, `jordan@demo.org` (volunteer) and `dana@demo.org` (coordinator). The password for both is `mealsdemo`.
 
 The GitHub integration applies these migrations when they're pushed to `main`. You can also paste them, in order, into the dashboard's SQL editor. Then:
 
-1. Sign in as the coordinator (welcome screen → **Coordinator**) and tap **Load demo data** on the Overview. This loads 3 routes, 12 fictional recipients, and two weeks of shifts dated from today. **Profile → Reset demo data** reloads them later.
-2. Sign in as the volunteer on another simulator or phone. Changes sync live between them through Supabase Realtime.
+1. Sign in as the coordinator (welcome screen → **Coordinator**, in either app) and tap **Load demo data** on the Overview. This loads 3 routes, 12 fictional recipients, and two weeks of shifts dated from today. **Profile → Reset demo data** reloads them later.
+2. Sign in as the volunteer on another simulator, phone, or browser. Changes sync live between them through Supabase Realtime.
 
 **Access rules:**
 - Coordinators can read and write everything.
@@ -40,12 +55,12 @@ The GitHub integration applies these migrations when they're pushed to `main`. Y
 
 We kept the in-person check-in at pickup: the Today screen shows a check-in step, and the coordinator overview shows who has checked in.
 
-**AI** (coordinator only): Recipient → **Record an update** transcribes speech on-device (`SFSpeechRecognizer`). It drafts per-section instructions with Apple's on-device Foundation Models, falling back to simple rules when Apple Intelligence isn't available. Drafts are labeled and are never published until the coordinator taps **Confirm & publish**.
+**AI** (coordinator only): Recipient → **Record an update** transcribes speech, then drafts per-section instructions. On iOS both steps run on the device (`SFSpeechRecognizer`, Apple's Foundation Models). On the web, the browser transcribes (Web Speech API) and a server route drafts with Claude when `ANTHROPIC_API_KEY` is set. Both fall back to the same simple rules when no model is available. Drafts are labeled and are never published until the coordinator taps **Confirm & publish**.
 
 ## Structure
 
 ```
-MealsHelper/
+ios/MealsHelper/
   App/            App entry + role-based root
   Models/         Domain models, demo seed data
   Store/          AppStore: the shared record, synced with Supabase (optimistic writes + realtime)
@@ -57,4 +72,6 @@ MealsHelper/
     Shared/       Theme, components, profile
 ```
 
-Debug builds accept `-demoEmail <email>` (signs in with the demo password) and `-demoStop <n>` launch arguments for screenshots.
+The web app mirrors this layout in `web/` (`utils/models.ts`, `composables/useStore.ts`, `pages/`, `components/`).
+
+iOS debug builds accept `-demoEmail <email>` (signs in with the demo password) and `-demoStop <n>` launch arguments for screenshots.
