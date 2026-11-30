@@ -37,9 +37,9 @@ function save() {
 <template>
   <Sheet :title="mode === 'delivered' ? 'Mark delivered' : 'Report a problem'" @close="emit('close')">
     <div class="flex flex-col gap-5 pt-1">
-      <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Outcome">
+      <div class="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Outcome">
         <UButton v-for="o in options" :key="o" role="radio" :aria-checked="outcome === o" :icon="outcomeInfo[o].icon" :label="outcomeInfo[o].title"
-          :color="outcome === o ? toneColor[outcomeInfo[o].tone] : 'neutral'" :variant="outcome === o ? 'solid' : 'outline'" size="lg" class="min-h-14"
+          :color="outcome === o ? toneColor[outcomeInfo[o].tone] : 'neutral'" :variant="outcome === o ? 'solid' : 'outline'" size="lg" class="min-h-12"
           @click="outcome = o" />
       </div>
 

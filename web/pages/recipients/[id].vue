@@ -25,7 +25,7 @@ const coordinatorName = computed(() => store.currentUser?.name ?? 'Coordinator')
       </div>
       <hr class="border-default">
       <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-        <dt>'i-lucide-phone'</dt><dd class="text-right text-muted">{{ r.phone }}</dd>
+        <dt>Phone</dt><dd class="text-right text-muted">{{ r.phone }}</dd>
         <dt>Emergency contact</dt><dd class="text-right text-muted">{{ r.emergencyContact }}</dd>
       </dl>
       <div class="flex gap-2.5">

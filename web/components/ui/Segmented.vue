@@ -9,5 +9,6 @@ function pick(v: string | number) {
 </script>
 <template>
   <UTabs :items="items" :model-value="String(model)" :content="false" size="sm" color="neutral" :aria-label="label" class="w-full"
+    :ui="{ list: 'bg-elevated', indicator: 'bg-card shadow-xs ring ring-default', trigger: 'data-[state=active]:text-highlighted' }"
     @update:model-value="pick" />
 </template>
