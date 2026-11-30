@@ -15,7 +15,7 @@ function save() {
 <template>
   <div class="flex flex-col gap-4">
     <PageHeader title="Availability" back="/shifts" back-label="Shifts">
-      <template #trailing><button type="button" class="text-[17px] font-semibold text-accent" @click="save">Save</button></template>
+      <template #trailing><UButton label="Save" @click="save" /></template>
     </PageHeader>
     <p class="text-muted">Your coordinator uses this to assign routes. Deliveries run {{ Program.deliveryWindow }}.</p>
     <AvailabilityEditor v-model:days="days" v-model:note="note" />

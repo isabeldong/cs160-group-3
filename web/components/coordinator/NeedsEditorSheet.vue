@@ -15,14 +15,14 @@ function save() {
   <Sheet title="Needs & preferences" action-label="Save" @close="emit('close')" @action="save">
     <div class="flex flex-col gap-5 pt-1">
       <label class="flex flex-col gap-1.5">
-        <span class="caption-title px-1">Dietary</span>
-        <textarea v-model="dietary" rows="3" class="field resize-none" placeholder="One per line" />
-        <span class="px-1 text-[13px] text-muted">e.g. Low sodium, No shellfish</span>
+        <span class="eyebrow px-1">Dietary</span>
+        <UTextarea v-model="dietary" :rows="3" placeholder="One per line" autoresize class="w-full" />
+        <span class="px-1 text-xs text-muted">e.g. Low sodium, No shellfish</span>
       </label>
       <label class="flex flex-col gap-1.5">
-        <span class="caption-title px-1">Accessibility</span>
-        <textarea v-model="accessibility" rows="3" class="field resize-none" placeholder="One per line" />
-        <span class="px-1 text-[13px] text-muted">Only what a volunteer needs to complete the delivery — not medical history.</span>
+        <span class="eyebrow px-1">Accessibility</span>
+        <UTextarea v-model="accessibility" :rows="3" placeholder="One per line" autoresize class="w-full" />
+        <span class="px-1 text-xs text-muted">Only what a volunteer needs to complete the delivery — not medical history.</span>
       </label>
     </div>
   </Sheet>

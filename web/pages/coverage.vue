@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { CheckCircle2, ChevronRight } from 'lucide-vue-next'
 import { coverage } from '~/utils/models'
 definePageMeta({ role: 'coordinator' })
 const store = useStore()
@@ -12,7 +11,7 @@ const days = computed(() => {
   return [...seen.entries()].sort(([a], [b]) => a - b).map(([, d]) => d)
 })
 const dayLabel = (d: Date) => (['Today', 'Tomorrow'].includes(dayTitle(d)) ? `${dayTitle(d)} · ${monthDay(d)}` : longDay(d))
-const dots = { covered: 'bg-confirmed', swapRequested: 'bg-attention', awaitingApproval: 'bg-pending', open: 'bg-danger' } as const
+const dots = { covered: 'bg-success', swapRequested: 'bg-warning', awaitingApproval: 'bg-info', open: 'bg-error' } as const
 </script>
 
 <template>
@@ -22,7 +21,7 @@ const dots = { covered: 'bg-confirmed', swapRequested: 'bg-attention', awaitingA
 
     <SectionTitle title="Needs attention" :trailing="attention.length ? String(attention.length) : null" />
     <AppCard v-if="!attention.length">
-      <p class="flex items-center gap-2 font-semibold text-confirmed"><CheckCircle2 class="size-5" />Every route is covered.</p>
+      <p class="flex items-center gap-2 font-semibold text-success"><UIcon name="i-lucide-circle-check" class="size-5" />Every route is covered.</p>
     </AppCard>
     <div class="grid gap-4 lg:grid-cols-2">
       <AttentionCard v-for="shift in attention" :key="shift.id" :shift="shift" @assign="assigning = shift.id" />
@@ -31,13 +30,13 @@ const dots = { covered: 'bg-confirmed', swapRequested: 'bg-attention', awaitingA
     <SectionTitle title="Schedule" />
     <div class="grid gap-3 lg:grid-cols-2">
       <AppCard v-for="d in days" :key="d.getTime()" tight>
-        <p class="text-[15px] font-bold">{{ dayLabel(d) }}</p>
+        <p class="text-sm font-semibold">{{ dayLabel(d) }}</p>
         <button v-for="shift in store.shiftsOn(d)" :key="shift.id" type="button" class="flex items-center gap-2.5 text-left" @click="assigning = shift.id">
           <span :class="['size-2.5 shrink-0 rounded-full', dots[coverage(shift)]]" />
-          <span class="w-16 shrink-0 text-[15px] font-semibold">{{ store.route(shift.routeID) ? routeName(store.route(shift.routeID)!) : '' }}</span>
-          <span :class="['flex-1 truncate text-[15px]', shift.volunteerID ? '' : 'text-danger']">{{ store.person(shift.volunteerID)?.name ?? 'Open' }}</span>
-          <component :is="coverageInfo[coverage(shift)].icon" v-if="coverage(shift) !== 'covered'" :class="['size-4', toneText[coverageInfo[coverage(shift)].tone]]" />
-          <ChevronRight class="size-4 text-faint" />
+          <span class="w-16 shrink-0 text-sm font-semibold">{{ store.route(shift.routeID) ? routeName(store.route(shift.routeID)!) : '' }}</span>
+          <span :class="['flex-1 truncate text-sm', shift.volunteerID ? '' : 'text-error']">{{ store.person(shift.volunteerID)?.name ?? 'Open' }}</span>
+          <UIcon :name="coverageInfo[coverage(shift)].icon" v-if="coverage(shift) !== 'covered'" :class="['size-4', toneText[coverageInfo[coverage(shift)].tone]]" />
+          <UIcon name="i-lucide-chevron-right" class="size-4 text-dimmed" />
         </button>
       </AppCard>
     </div>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { UserX } from 'lucide-vue-next'
 definePageMeta({ layout: 'bare' })
 const store = useStore()
 const busy = ref(false)
@@ -11,9 +10,12 @@ async function retry() {
 }
 </script>
 <template>
-  <div class="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
-    <EmptyState :icon="UserX" title="Couldn't load your profile" description="Check your connection and try again." />
+  <div class="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-4 p-6">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-xl font-semibold text-highlighted">We couldn't load your profile</h1>
+      <p class="text-sm text-muted">You're signed in, but there's no volunteer or coordinator profile for this account yet. Try again, or ask your coordinator to check your account.</p>
+    </div>
     <BigButton :loading="busy" @click="retry">Try again</BigButton>
-    <button type="button" class="py-2 text-accent" @click="store.signOut()">Sign out</button>
+    <UButton label="Sign out" color="neutral" variant="ghost" class="justify-center" @click="store.signOut()" />
   </div>
 </template>

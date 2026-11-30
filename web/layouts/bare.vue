@@ -1,3 +1,3 @@
 <template>
-  <div class="min-h-dvh bg-surface"><slot /></div>
+  <div class="min-h-dvh"><slot /></div>
 </template>

@@ -1,54 +1,43 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "@nuxt/ui";
 
-@layer base {
-  :root {
-    --accent: 28 115 102;      /* AccentColor */
-    --attention: 232 120 41;
-    --confirmed: 41 153 92;
-    --danger: 214 59 56;
-    --pending: 92 107 217;
-    --surface: 242 242 247;    /* systemGroupedBackground */
-    --card: 255 255 255;       /* secondarySystemGroupedBackground */
-    --ink: 0 0 0;
-    --muted: 120 120 128;
-    --faint: 196 196 199;
-    --line: 227 227 232;
-    color-scheme: light dark;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --accent: 77 173 153;
-      --attention: 255 146 72;
-      --confirmed: 70 196 124;
-      --danger: 255 90 85;
-      --pending: 124 138 255;
-      --surface: 0 0 0;
-      --card: 28 28 30;
-      --ink: 255 255 255;
-      --muted: 152 152 159;
-      --faint: 72 72 74;
-      --line: 56 56 58;
-    }
-  }
-
-  html { -webkit-tap-highlight-color: transparent; }
-  body { @apply bg-surface text-ink font-sans antialiased; }
-  button, a, input, textarea, select { @apply outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-0; }
-  [hidden] { display: none !important; }
+@theme {
+  --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+}
+@theme inline {
+  --color-card: var(--card);
 }
 
-@layer components {
-  .field {
-    @apply w-full rounded-[14px] bg-card px-3.5 py-3 text-[17px] text-ink placeholder:text-muted;
-  }
-  .field-inset {
-    @apply w-full rounded-xl bg-surface px-3 py-2.5 text-[15px] text-ink placeholder:text-muted;
-  }
-  .label { @apply text-[15px] font-semibold; }
-  .caption-title { @apply text-xs font-bold uppercase tracking-wide text-muted; }
+:root {
+  --ui-radius: 0.375rem;
+  --ui-primary: var(--ui-color-primary-700);
+  --ui-bg: var(--ui-color-neutral-50);
+  --ui-bg-elevated: var(--ui-color-neutral-100);
+  --card: #fff;
+}
+.dark {
+  --ui-primary: var(--ui-color-primary-400);
+  --ui-bg: var(--ui-color-neutral-950);
+  --ui-bg-elevated: var(--ui-color-neutral-800);
+  --card: var(--ui-color-neutral-900);
 }
 
-/* Leaflet sits under our sheets and nav bars */
+html { -webkit-tap-highlight-color: transparent; }
+
+/* A white panel on the warm grey page. */
+@utility panel {
+  background-color: var(--card);
+  border: 1px solid var(--ui-border);
+  border-radius: calc(var(--ui-radius) * 2);
+}
+
+/* Small section label above a group of rows. */
+@utility eyebrow {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ui-text-muted);
+  letter-spacing: 0.02em;
+}
+
+/* Leaflet sits under our modals and nav bars. */
 .leaflet-container { font: inherit; z-index: 0; }

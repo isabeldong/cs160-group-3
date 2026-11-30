@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ArrowLeftRight, CheckCircle2, AlertCircle, UserPlus } from 'lucide-vue-next'
 import type { Person, Shift } from '~/utils/models'
 import { coverage } from '~/utils/models'
 const props = defineProps<{ shift: Shift }>()
@@ -19,30 +18,30 @@ const availableThatDay = (p: Person) => isAvailableOn(p, props.shift.date)
     </div>
 
     <template v-if="cov === 'awaitingApproval' && claimant">
-      <p class="flex items-center gap-2.5 text-[15px]">
+      <p class="flex items-center gap-2.5 text-sm">
         <Avatar :initials="initials(claimant.name)" :size="32" tone="pending" />
         <span><strong>{{ shortName(claimant.name) }}</strong> offered to cover<template v-if="volunteer"> for {{ shortName(volunteer.name) }}</template></span>
       </p>
-      <p :class="['flex items-center gap-1 text-xs', availableThatDay(claimant) ? 'text-confirmed' : 'text-attention']">
-        <component :is="availableThatDay(claimant) ? CheckCircle2 : AlertCircle" class="size-3.5" />
+      <p :class="['flex items-center gap-1 text-xs', availableThatDay(claimant) ? 'text-success' : 'text-warning']">
+        <UIcon :name="availableThatDay(claimant) ? 'i-lucide-circle-check' : 'i-lucide-circle-alert'" class="size-3.5" />
         {{ availableThatDay(claimant) ? 'Marked available that day' : 'Not usually available that day' }}
       </p>
     </template>
-    <p v-else-if="cov === 'swapRequested' && volunteer" class="text-[15px]"><strong>{{ shortName(volunteer.name) }}</strong> asked to swap out.</p>
+    <p v-else-if="cov === 'swapRequested' && volunteer" class="text-sm"><strong>{{ shortName(volunteer.name) }}</strong> asked to swap out.</p>
 
     <div v-if="shift.swapRequest && cov !== 'open'" class="flex flex-col gap-1">
-      <p class="text-[15px] italic">“{{ shift.swapRequest.reason }}”</p>
-      <p v-if="shift.swapRequest.preferredDate" class="flex items-center gap-1 text-xs text-muted"><ArrowLeftRight class="size-3.5" />Could take {{ dayTitle(shift.swapRequest.preferredDate) }} instead</p>
+      <p class="text-sm italic">“{{ shift.swapRequest.reason }}”</p>
+      <p v-if="shift.swapRequest.preferredDate" class="flex items-center gap-1 text-xs text-muted"><UIcon name="i-lucide-arrow-left-right" class="size-3.5" />Could take {{ dayTitle(shift.swapRequest.preferredDate) }} instead</p>
     </div>
 
     <div v-if="cov === 'awaitingApproval'" class="flex gap-2.5">
       <BigButton kind="secondary" @click="store.declineClaim(shift.id)">Decline</BigButton>
       <BigButton @click="store.approveClaim(shift.id)">Confirm</BigButton>
     </div>
-    <BigButton v-else-if="cov === 'swapRequested'" kind="secondary" :icon="UserPlus" @click="emit('assign')">Find a replacement</BigButton>
+    <BigButton v-else-if="cov === 'swapRequested'" kind="secondary" icon="i-lucide-user-plus" @click="emit('assign')">Find a replacement</BigButton>
     <template v-else-if="cov === 'open'">
-      <p class="text-[15px] text-muted">{{ free.length ? `${free.length} volunteer${free.length === 1 ? '' : 's'} marked available: ${free.map((p) => firstName(p.name)).join(', ')}` : 'No one has marked this day as available.' }}</p>
-      <BigButton :icon="UserPlus" @click="emit('assign')">Assign a volunteer</BigButton>
+      <p class="text-sm text-muted">{{ free.length ? `${free.length} volunteer${free.length === 1 ? '' : 's'} marked available: ${free.map((p) => firstName(p.name)).join(', ')}` : 'No one has marked this day as available.' }}</p>
+      <BigButton icon="i-lucide-user-plus" @click="emit('assign')">Assign a volunteer</BigButton>
     </template>
   </AppCard>
 </template>

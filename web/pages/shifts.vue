@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { CalendarClock, CheckCircle2, Hourglass } from 'lucide-vue-next'
 import type { Shift } from '~/utils/models'
 import { coverage } from '~/utils/models'
 definePageMeta({ role: 'volunteer' })
@@ -25,44 +24,42 @@ function confirmPickUp() {
   <div class="flex flex-col gap-6">
     <PageHeader title="Shifts">
       <template #trailing>
-        <NuxtLink to="/availability" class="flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-2 text-[15px] font-semibold text-accent">
-          <CalendarClock class="size-4" />Availability
-        </NuxtLink>
+        <UButton to="/availability" icon="i-lucide-calendar-clock" label="Availability" color="neutral" variant="outline" />
       </template>
     </PageHeader>
 
     <section class="flex flex-col gap-1.5">
-      <h2 class="caption-title px-1">Your shifts</h2>
-      <div class="divide-y divide-line overflow-hidden rounded-card bg-card">
+      <h2 class="eyebrow px-1">Your shifts</h2>
+      <div class="divide-y divide-default overflow-hidden panel">
         <p v-if="!mine.length" class="px-4 py-3 text-muted">No upcoming shifts. Pick one up below.</p>
-        <button v-for="shift in mine" :key="shift.id" type="button" class="flex w-full px-4 py-3 hover:bg-line/30" @click="selected = shift.id">
+        <button v-for="shift in mine" :key="shift.id" type="button" class="flex w-full px-4 py-3 hover:bg-elevated/50" @click="selected = shift.id">
           <ShiftRow :shift="shift" :show-coverage="coverage(shift) !== 'covered'" />
         </button>
       </div>
-      <p class="px-1 text-[13px] text-muted">Can't make it? Tap a shift to request a swap — other volunteers can pick it up.</p>
+      <p class="px-1 text-xs text-muted">Can't make it? Tap a shift to request a swap — other volunteers can pick it up.</p>
     </section>
 
     <section v-if="pending.length" class="flex flex-col gap-1.5">
-      <h2 class="caption-title px-1">Waiting for coordinator</h2>
-      <div class="divide-y divide-line overflow-hidden rounded-card bg-card">
+      <h2 class="eyebrow px-1">Waiting for coordinator</h2>
+      <div class="divide-y divide-default overflow-hidden panel">
         <div v-for="shift in pending" :key="shift.id" class="flex flex-wrap items-center gap-2 px-4 py-3">
           <ShiftRow :shift="shift" />
-          <Pill text="Pending" :icon="Hourglass" tone="pending" />
-          <button type="button" class="text-[15px] font-medium text-danger" @click="store.withdrawClaim(shift.id)">Withdraw</button>
+          <Pill text="Pending" icon="i-lucide-hourglass" tone="pending" />
+          <UButton label="Withdraw" color="error" variant="ghost" size="sm" @click="store.withdrawClaim(shift.id)" />
         </div>
       </div>
     </section>
 
     <section class="flex flex-col gap-1.5">
-      <h2 class="caption-title px-1">Open shifts</h2>
-      <div class="divide-y divide-line overflow-hidden rounded-card bg-card">
+      <h2 class="eyebrow px-1">Open shifts</h2>
+      <div class="divide-y divide-default overflow-hidden panel">
         <p v-if="!open.length" class="px-4 py-3 text-muted">Every route is covered right now.</p>
         <div v-for="shift in open" :key="shift.id" class="flex flex-col gap-2.5 px-4 py-3">
           <ShiftRow :shift="shift" show-coverage />
-          <p v-if="shift.swapRequest && store.person(shift.volunteerID)" class="text-[13px] text-muted">“{{ shift.swapRequest.reason }}” — {{ shortName(store.person(shift.volunteerID)!.name) }}</p>
+          <p v-if="shift.swapRequest && store.person(shift.volunteerID)" class="text-xs text-muted">“{{ shift.swapRequest.reason }}” — {{ shortName(store.person(shift.volunteerID)!.name) }}</p>
           <div class="flex items-center">
-            <span v-if="isAvailableOn(me, shift.date)" class="flex items-center gap-1 text-xs text-confirmed"><CheckCircle2 class="size-3.5" />You're usually free {{ weekdayLong(shift.date) }}s</span>
-            <button type="button" class="ml-auto rounded-full bg-accent px-4 py-1.5 text-[15px] font-semibold text-white" @click="pickUp = shift">Pick up</button>
+            <span v-if="isAvailableOn(me, shift.date)" class="flex items-center gap-1 text-xs text-success"><UIcon name="i-lucide-circle-check" class="size-3.5" />You're usually free {{ weekdayLong(shift.date) }}s</span>
+            <UButton label="Pick up" class="ml-auto" @click="pickUp = shift" />
           </div>
         </div>
       </div>

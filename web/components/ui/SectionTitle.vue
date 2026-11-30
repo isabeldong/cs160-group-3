@@ -2,8 +2,8 @@
 defineProps<{ title: string; trailing?: string | null }>()
 </script>
 <template>
-  <div class="flex items-baseline justify-between px-1 pt-2">
-    <h2 class="text-xl font-bold">{{ title }}</h2>
-    <span v-if="trailing" class="text-[15px] text-muted">{{ trailing }}</span>
+  <div class="flex items-baseline justify-between pt-3">
+    <h2 class="text-sm font-semibold text-highlighted">{{ title }}</h2>
+    <span v-if="trailing" class="text-sm text-muted">{{ trailing }}</span>
   </div>
 </template>

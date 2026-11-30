@@ -2,15 +2,17 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  modules: ['@nuxt/ui'],
 
   // The app is fully client-side (auth session lives in the browser, data comes from
   // Supabase under row-level security). Server routes in server/ still deploy as
   // Vercel functions.
   ssr: false,
 
-  modules: ['@nuxtjs/tailwindcss'],
-  tailwindcss: { cssPath: '~/assets/css/main.css' },
-  css: ['leaflet/dist/leaflet.css'],
+  css: ['~/assets/css/main.css', 'leaflet/dist/leaflet.css'],
+
+  // Bundle the icons we use so they render offline and without the Iconify API.
+  icon: { clientBundle: { scan: true } },
 
   components: [{ path: '~/components', pathPrefix: false }],
 
@@ -33,8 +35,8 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'description', content: 'Current instructions for every stop. Covered routes for every day.' },
-        { name: 'theme-color', content: '#F2F2F7', media: '(prefers-color-scheme: light)' },
-        { name: 'theme-color', content: '#000000', media: '(prefers-color-scheme: dark)' },
+        { name: 'theme-color', content: '#fafaf9', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#0c0a09', media: '(prefers-color-scheme: dark)' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },

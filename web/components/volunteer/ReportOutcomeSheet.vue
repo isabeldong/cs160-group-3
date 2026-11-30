@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ArrowRightCircle, Clock, Mic, Phone } from 'lucide-vue-next'
 import type { DeliveryOutcome, InstructionKind, Recipient } from '~/utils/models'
 import { outcomeNeedsFollowUp, outcomeNextStep } from '~/utils/models'
 const props = defineProps<{ shiftId: string; recipient: Recipient; mode: 'delivered' | 'problem' }>()
@@ -21,11 +20,6 @@ const notePrompt = computed(() => ({
   wellnessConcern: 'What did you notice?',
 } as Partial<Record<DeliveryOutcome, string>>)[outcome.value ?? 'other'] ?? 'Optional')
 
-const tiles: Record<string, string> = {
-  confirmed: 'border-confirmed/30 text-confirmed', attention: 'border-attention/30 text-attention',
-  danger: 'border-danger/30 text-danger', muted: 'border-muted/30 text-muted',
-}
-const selectedTiles: Record<string, string> = { confirmed: 'bg-confirmed', attention: 'bg-attention', danger: 'bg-danger', muted: 'bg-muted' }
 
 function save() {
   const user = store.currentUser
@@ -43,44 +37,38 @@ function save() {
 <template>
   <Sheet :title="mode === 'delivered' ? 'Mark delivered' : 'Report a problem'" @close="emit('close')">
     <div class="flex flex-col gap-5 pt-1">
-      <div class="grid grid-cols-2 gap-2.5" role="radiogroup">
-        <button v-for="o in options" :key="o" type="button" role="radio" :aria-checked="outcome === o"
-          :class="['flex min-h-[92px] flex-col items-start gap-2.5 rounded-2xl border p-3.5 text-left transition',
-            outcome === o ? `${selectedTiles[outcomeInfo[o].tone]} border-transparent text-white` : `bg-card ${tiles[outcomeInfo[o].tone]}`]"
-          @click="outcome = o">
-          <component :is="outcomeInfo[o].icon" class="size-6" />
-          <span class="text-[15px] font-semibold">{{ outcomeInfo[o].title }}</span>
-        </button>
+      <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Outcome">
+        <UButton v-for="o in options" :key="o" role="radio" :aria-checked="outcome === o" :icon="outcomeInfo[o].icon" :label="outcomeInfo[o].title"
+          :color="outcome === o ? toneColor[outcomeInfo[o].tone] : 'neutral'" :variant="outcome === o ? 'solid' : 'outline'" size="lg" class="min-h-14"
+          @click="outcome = o" />
       </div>
 
       <AppCard v-if="outcome && outcomeNextStep(outcome)">
-        <p class="flex items-center gap-2 font-semibold text-attention"><ArrowRightCircle class="size-5" />What to do next</p>
+        <p class="flex items-center gap-2 font-semibold text-warning"><UIcon name="i-lucide-circle-arrow-right" class="size-5" />What to do next</p>
         <p>{{ outcomeNextStep(outcome) }}</p>
-        <BigButton v-if="phoneLink(store.coordinator?.phone)" kind="secondary" :icon="Phone" @click="openLink(phoneLink(store.coordinator?.phone))">
+        <BigButton v-if="phoneLink(store.coordinator?.phone)" kind="secondary" icon="i-lucide-phone" @click="openLink(phoneLink(store.coordinator?.phone))">
           Call {{ store.coordinator ? firstName(store.coordinator.name) : 'coordinator' }}
         </BigButton>
       </AppCard>
 
       <label class="flex flex-col gap-2">
         <span class="font-semibold">Add a note</span>
-        <textarea v-model="note" rows="3" class="field resize-none" :placeholder="notePrompt" />
-        <span class="flex items-center gap-1.5 text-xs text-muted"><Mic class="size-3.5" />Tip: use your keyboard's dictation to speak the note.</span>
+        <UTextarea v-model="note" :rows="3" :placeholder="notePrompt" autoresize class="w-full" />
+        <span class="flex items-center gap-1.5 text-xs text-muted"><UIcon name="i-lucide-mic" class="size-3.5" />Tip: use your keyboard's dictation to speak the note.</span>
       </label>
 
       <AppCard>
         <Toggle v-model="suggestChange">
           <span class="block font-semibold">An instruction needs updating</span>
-          <span class="block text-[15px] text-muted">Your note goes to the coordinator to confirm.</span>
+          <span class="block text-sm text-muted">Your note goes to the coordinator to confirm.</span>
         </Toggle>
         <template v-if="suggestChange">
-          <select v-model="suggestKind" class="field-inset" aria-label="Which instruction">
-            <option v-for="k in INSTRUCTION_KINDS" :key="k" :value="k">{{ kindInfo[k].title }}</option>
-          </select>
-          <textarea v-model="suggestText" rows="2" class="field-inset resize-none" placeholder="What should it say?" />
+          <USelect v-model="suggestKind" :items="INSTRUCTION_KINDS.map((k) => ({ label: kindInfo[k].title, value: k }))" aria-label="Which instruction" class="w-full" />
+          <UTextarea v-model="suggestText" :rows="2" placeholder="What should it say?" autoresize class="w-full" />
         </template>
       </AppCard>
 
-      <p class="flex items-center gap-1.5 text-[13px] text-muted"><Clock class="size-4" />Time recorded automatically: {{ timeOf(now) }}</p>
+      <p class="flex items-center gap-1.5 text-xs text-muted"><UIcon name="i-lucide-clock" class="size-4" />Time recorded automatically: {{ timeOf(now) }}</p>
     </div>
     <template #footer><BigButton :disabled="!outcome" @click="save">Save</BigButton></template>
   </Sheet>

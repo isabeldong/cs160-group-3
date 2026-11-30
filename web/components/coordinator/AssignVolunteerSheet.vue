@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { CheckCircle2, Clock } from 'lucide-vue-next'
 import type { Person } from '~/utils/models'
 const props = defineProps<{ shiftId: string }>()
 const emit = defineEmits<{ close: [] }>()
@@ -29,17 +28,17 @@ function assign(p: Person | null) {
         <div><p class="font-semibold">{{ routeTitle(route) }}</p><p class="text-muted">{{ longDay(shift.date) }} · Pickup {{ Program.pickupTime }}</p></div>
       </AppCard>
       <section v-for="sec in sections" :key="sec.title" class="flex flex-col gap-1.5">
-        <h3 class="caption-title px-1">{{ sec.title }}</h3>
-        <div class="divide-y divide-line overflow-hidden rounded-card bg-card">
-          <button v-for="p in sec.people" :key="p.id" type="button" class="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-line/30" @click="assign(p)">
+        <h3 class="eyebrow px-1">{{ sec.title }}</h3>
+        <div class="divide-y divide-default overflow-hidden panel">
+          <button v-for="p in sec.people" :key="p.id" type="button" class="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-elevated/50" @click="assign(p)">
             <Avatar :initials="initials(p.name)" :size="38" />
             <div class="flex flex-1 flex-col gap-0.5">
               <span class="font-semibold">{{ p.name }}</span>
               <span class="text-xs text-muted">{{ store.shiftCount(p.id, shift.date) }} shift{{ store.shiftCount(p.id, shift.date) === 1 ? '' : 's' }} this week</span>
-              <span v-if="availabilityNoteOn(p, shift.date)" class="flex items-center gap-1 text-xs text-attention"><Clock class="size-3.5" />{{ availabilityNoteOn(p, shift.date) }}</span>
+              <span v-if="availabilityNoteOn(p, shift.date)" class="flex items-center gap-1 text-xs text-warning"><UIcon name="i-lucide-clock" class="size-3.5" />{{ availabilityNoteOn(p, shift.date) }}</span>
               <span v-if="p.availabilityNote" class="text-xs text-muted">{{ p.availabilityNote }}</span>
             </div>
-            <CheckCircle2 v-if="shift.volunteerID === p.id" class="size-6 text-accent" />
+            <UIcon name="i-lucide-circle-check" v-if="shift.volunteerID === p.id" class="size-6 text-primary" />
             <Pill v-else-if="shift.claimantID === p.id" text="Offered" tone="pending" />
           </button>
         </div>

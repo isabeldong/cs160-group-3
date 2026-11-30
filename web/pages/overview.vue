@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BadgeCheck, CalendarX, Download, Map, MessageSquareWarning, UserCheck } from 'lucide-vue-next'
 definePageMeta({ role: 'coordinator' })
 const store = useStore()
 const now = new Date()
@@ -10,23 +9,19 @@ const checkedIn = computed(() => today.value.filter((s) => s.checkedInAt).length
 
 <template>
   <div class="flex flex-col gap-4">
-    <PageHeader title="Overview" />
-    <div>
-      <h2 class="text-[22px] font-bold">{{ part }}, {{ store.currentUser ? firstName(store.currentUser.name) : '' }}</h2>
-      <p class="text-muted">Here's what needs you today.</p>
-    </div>
+    <PageHeader :title="`${part}, ${store.currentUser ? firstName(store.currentUser.name) : ''}`" />
 
-    <AppCard v-if="!store.routes.length" roomy>
-      <p class="flex items-center gap-2 font-semibold"><Map class="size-5" />No routes yet</p>
-      <p class="text-[15px] text-muted">Load the demo set — 3 routes, 12 fictional recipients and two weeks of shifts, dated from today — to try every part of the app. You can reset it later from Profile.</p>
-      <BigButton :icon="Download" :loading="store.isWorking" @click="store.loadDemoData()">Load demo data</BigButton>
+    <AppCard v-if="!store.routes.length">
+      <p class="font-semibold text-highlighted">No routes yet</p>
+      <p class="text-sm text-muted">Load the sample data (3 routes, 12 fictional recipients and two weeks of shifts starting today) to try every part of the app. You can reset it later from Profile.</p>
+      <UButton icon="i-lucide-download" label="Load sample data" :loading="store.isWorking" class="self-start" @click="store.loadDemoData()" />
     </AppCard>
 
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <StatTile :value="`${checkedIn}/${today.length}`" label="Checked in today" :icon="UserCheck" tone="accent" />
-      <StatTile :value="String(store.shiftsNeedingAttention().length)" label="Shifts need coverage" :icon="CalendarX" tone="danger" to="/coverage" />
-      <StatTile :value="String(store.recipientsNeedingReview.length)" label="Changes to confirm" :icon="BadgeCheck" tone="attention" to="/follow-ups" />
-      <StatTile :value="String(store.openIssues.length)" label="Delivery problems" :icon="MessageSquareWarning" tone="pending" to="/follow-ups" />
+    <div class="grid grid-cols-2 gap-3 pt-2 lg:grid-cols-4">
+      <StatTile :value="`${checkedIn}/${today.length}`" label="Checked in today" icon="i-lucide-user-check" tone="accent" />
+      <StatTile :value="String(store.shiftsNeedingAttention().length)" label="Shifts need coverage" icon="i-lucide-calendar-x" tone="danger" to="/coverage" />
+      <StatTile :value="String(store.recipientsNeedingReview.length)" label="Changes to confirm" icon="i-lucide-badge-check" tone="attention" to="/follow-ups" />
+      <StatTile :value="String(store.openIssues.length)" label="Delivery problems" icon="i-lucide-message-square-warning" tone="pending" to="/follow-ups" />
     </div>
 
     <SectionTitle title="Today's routes" :trailing="longDay(now)" />

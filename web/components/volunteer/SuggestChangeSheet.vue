@@ -16,19 +16,18 @@ function send() {
     <div class="flex flex-col gap-5 pt-1">
       <div class="flex flex-col gap-1.5">
         <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Instruction">
-          <button v-for="k in INSTRUCTION_KINDS" :key="k" type="button" role="radio" :aria-checked="kind === k"
-            :class="['flex items-center gap-1.5 rounded-full px-3 py-2 text-[15px] font-medium', kind === k ? 'bg-accent text-white' : 'bg-card']"
-            @click="kind = k"><component :is="kindInfo[k].icon" class="size-4" />{{ kindInfo[k].title }}</button>
+          <UButton v-for="k in INSTRUCTION_KINDS" :key="k" role="radio" :aria-checked="kind === k" :icon="kindInfo[k].icon" :label="kindInfo[k].title"
+            :variant="kind === k ? 'solid' : 'outline'" :color="kind === k ? 'primary' : 'neutral'" @click="kind = k" />
         </div>
-        <p class="px-1 text-[13px] text-muted">Your note shows up next to the current instruction, marked as not confirmed, until {{ store.coordinator ? firstName(store.coordinator.name) : 'the coordinator' }} confirms it.</p>
+        <p class="px-1 text-xs text-muted">Your note shows up next to the current instruction, marked as not confirmed, until {{ store.coordinator ? firstName(store.coordinator.name) : 'the coordinator' }} confirms it.</p>
       </div>
       <div class="flex flex-col gap-1.5">
-        <p class="caption-title px-1">Current</p>
+        <p class="eyebrow px-1">Current</p>
         <AppCard><InstructionView :recipient="recipient" :kind="kind" :show-title="false" /></AppCard>
       </div>
       <label class="flex flex-col gap-1.5">
-        <span class="caption-title px-1">What should it say?</span>
-        <textarea v-model="text" rows="4" class="field resize-none" placeholder="e.g. Use the side door — front is locked now" />
+        <span class="eyebrow px-1">What should it say?</span>
+        <UTextarea v-model="text" :rows="4" placeholder="e.g. Use the side door — front is locked now" autoresize class="w-full" />
       </label>
     </div>
   </Sheet>

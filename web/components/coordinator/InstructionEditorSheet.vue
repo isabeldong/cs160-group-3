@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { AlertCircle, BadgeCheck, ListChecks, Mic, Sparkles, Square, SquarePen, XCircle } from 'lucide-vue-next'
 import type { InstructionKind } from '~/utils/models'
 import type { Drafts } from '~/utils/drafter'
 import type { DraftResponse } from '~/server/api/draft.post'
@@ -86,11 +85,6 @@ function publish() {
   emit('close')
 }
 
-const addKind = ref<InstructionKind | ''>('')
-watch(addKind, (k) => {
-  if (k) drafts.value[k] = currentText(k) ?? ''
-  addKind.value = ''
-})
 </script>
 
 <template>
@@ -98,54 +92,50 @@ watch(addKind, (k) => {
     <div class="flex flex-col gap-5 pt-1">
       <AppCard roomy>
         <p class="font-semibold">{{ initialKind ? 'Describe the change (optional)' : 'What changed?' }}</p>
-        <p class="text-[15px] text-muted">Speak or type a rough note — e.g. “Rosa's daughter called, front door's locked now, use the side door by the mailboxes and leave it on the mat.”</p>
+        <p class="text-sm text-muted">Speak or type a rough note — e.g. “Rosa's daughter called, front door's locked now, use the side door by the mailboxes and leave it on the mat.”</p>
         <div class="flex items-center gap-4">
           <button type="button" :aria-label="speech.isRecording.value ? 'Stop recording' : 'Record a voice note'"
-            :class="['relative flex size-16 shrink-0 items-center justify-center rounded-full text-white', speech.isRecording.value ? 'bg-danger' : 'bg-accent']"
+            :class="['relative flex size-14 shrink-0 items-center justify-center rounded-full text-inverted', speech.isRecording.value ? 'bg-error' : 'bg-primary']"
             @click="toggleRecording">
-            <span v-if="speech.isRecording.value" class="absolute -inset-[7px] animate-ping rounded-full border-[6px] border-danger/40" />
-            <Square v-if="speech.isRecording.value" class="size-6 fill-current" /><Mic v-else class="size-7" />
+            <span v-if="speech.isRecording.value" class="absolute -inset-[7px] animate-ping rounded-full border-[6px] border-error/40" />
+            <UIcon name="i-lucide-square" v-if="speech.isRecording.value" class="size-6 fill-current" /><UIcon name="i-lucide-mic" v-else class="size-7" />
           </button>
           <div>
-            <p class="text-[15px] font-semibold">{{ speech.isRecording.value ? 'Listening…' : 'Tap to speak' }}</p>
+            <p class="text-sm font-semibold">{{ speech.isRecording.value ? 'Listening…' : 'Tap to speak' }}</p>
             <p class="text-xs text-muted">{{ speech.supported ? 'Transcribed by your browser' : "Your browser can't transcribe — type instead" }}</p>
           </div>
         </div>
-        <p v-if="speech.errorMessage.value" class="flex items-center gap-1.5 text-[13px] text-attention"><AlertCircle class="size-4 shrink-0" />{{ speech.errorMessage.value }}</p>
-        <textarea v-model="rawNote" rows="4" class="field-inset resize-y" placeholder="Or type the note here" />
-        <BigButton kind="secondary" :icon="Sparkles" :loading="isDrafting" :disabled="!rawNote.trim()" @click="runDraft">Draft instructions</BigButton>
+        <p v-if="speech.errorMessage.value" class="flex items-center gap-1.5 text-xs text-warning"><UIcon name="i-lucide-circle-alert" class="size-4 shrink-0" />{{ speech.errorMessage.value }}</p>
+        <UTextarea v-model="rawNote" :rows="4" placeholder="Or type the note here" autoresize class="w-full" />
+        <BigButton kind="secondary" icon="i-lucide-sparkles" :loading="isDrafting" :disabled="!rawNote.trim()" @click="runDraft">Draft instructions</BigButton>
       </AppCard>
 
       <section v-if="draftKinds.length" class="flex flex-col gap-3">
-        <h3 class="text-xl font-bold">Review before publishing</h3>
-        <p v-if="usedModel !== null" class="flex items-start gap-1.5 text-[13px] text-muted">
-          <component :is="usedModel ? Sparkles : ListChecks" class="mt-0.5 size-4 shrink-0" />
+        <h3 class="text-xl font-semibold">Review before publishing</h3>
+        <p v-if="usedModel !== null" class="flex items-start gap-1.5 text-xs text-muted">
+          <UIcon :name="usedModel ? 'i-lucide-sparkles' : 'i-lucide-list-checks'" class="mt-0.5 size-4 shrink-0" />
           {{ usedModel ? 'Drafted with AI. Check every detail — codes and locations especially.' : "AI drafting isn't available, so the note was split into sections with basic rules. Edit as needed." }}
         </p>
         <div v-for="kind in draftKinds" :key="kind"
-          :class="['flex flex-col gap-2 rounded-card border-[1.5px] bg-card p-4', aiKinds.has(kind) ? 'border-pending/40' : 'border-transparent']">
+          :class="['panel flex flex-col gap-2 p-4', aiKinds.has(kind) ? 'border-l-4 border-l-info' : '']">
           <div class="flex items-center gap-2">
-            <p class="flex items-center gap-2 font-semibold"><component :is="kindInfo[kind].icon" class="size-5" />{{ kindInfo[kind].title }}</p>
-            <Pill v-if="aiKinds.has(kind)" text="AI draft" :icon="Sparkles" tone="pending" />
-            <button type="button" class="ml-auto text-faint hover:text-muted" :aria-label="`Remove ${kindInfo[kind].title}`" @click="remove(kind)"><XCircle class="size-6" /></button>
+            <p class="flex items-center gap-2 font-semibold"><UIcon :name="kindInfo[kind].icon" class="size-5" />{{ kindInfo[kind].title }}</p>
+            <Pill v-if="aiKinds.has(kind)" text="AI draft" icon="i-lucide-sparkles" tone="pending" />
+            <UButton icon="i-lucide-x" :aria-label="`Remove ${kindInfo[kind].title}`" color="neutral" variant="ghost" size="sm" class="ml-auto" @click="remove(kind)" />
           </div>
           <p v-if="replaces(kind)" class="text-xs text-muted line-through">Replaces: {{ replaces(kind) }}</p>
-          <textarea v-model="drafts[kind]" rows="3" class="field-inset resize-y" :aria-label="kindInfo[kind].title" />
+          <UTextarea v-model="drafts[kind]" :rows="3" :aria-label="kindInfo[kind].title" autoresize class="w-full" />
         </div>
       </section>
 
-      <label v-if="missingKinds.length" class="flex items-center gap-2 self-start text-[15px] font-semibold text-accent">
-        <SquarePen class="size-4" />
-        <select v-model="addKind" class="cursor-pointer bg-transparent text-accent" aria-label="Write an instruction directly">
-          <option value="" disabled>Write an instruction directly</option>
-          <option v-for="k in missingKinds" :key="k" :value="k">{{ kindInfo[k].title }}</option>
-        </select>
-      </label>
+      <UDropdownMenu v-if="missingKinds.length" :items="missingKinds.map((k) => ({ label: kindInfo[k].title, icon: kindInfo[k].icon, onSelect: () => (drafts[k] = currentText(k) ?? '') }))">
+        <UButton icon="i-lucide-square-pen" label="Write an instruction directly" color="neutral" variant="outline" trailing-icon="i-lucide-chevron-down" class="self-start" />
+      </UDropdownMenu>
     </div>
 
     <template #footer>
       <div class="flex flex-col gap-1.5">
-        <BigButton :icon="BadgeCheck" :disabled="!publishable.length" @click="publish">Confirm &amp; publish</BigButton>
+        <BigButton icon="i-lucide-badge-check" :disabled="!publishable.length" @click="publish">Confirm &amp; publish</BigButton>
         <p class="text-center text-xs text-muted">Volunteers on {{ store.routesContaining(r.id).map(routeName).join(', ') || 'this route' }} see this the next time they open the stop.</p>
       </div>
     </template>
