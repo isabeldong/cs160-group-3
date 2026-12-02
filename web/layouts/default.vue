@@ -44,7 +44,8 @@ function isActive(tab: Tab) {
           <UBadge v-if="tab.badge" :label="String(tab.badge)" color="error" variant="subtle" size="sm" />
         </NuxtLink>
       </div>
-      <div v-if="store.currentUser" class="mt-auto flex items-center gap-2.5 border-t border-default px-2.5 pt-4">
+      <SaveStatus v-if="store.isCoordinator" class="mt-auto px-2.5 pb-3" />
+      <div v-if="store.currentUser" :class="['flex items-center gap-2.5 border-t border-default px-2.5 pt-4', store.isCoordinator ? '' : 'mt-auto']">
         <Avatar :initials="initials(store.currentUser.name)" :size="30" />
         <div class="min-w-0 text-xs">
           <p class="truncate font-medium text-highlighted">{{ store.currentUser.name }}</p>
@@ -52,6 +53,12 @@ function isActive(tab: Tab) {
         </div>
       </div>
     </nav>
+
+    <!-- Save state on phones: only while saving or after a failure. -->
+    <div v-if="store.isCoordinator && (store.pendingSaves > 0 || store.saveFailure)"
+      class="fixed right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-40 rounded-full border border-default bg-card px-2.5 py-1 shadow-sm md:hidden">
+      <SaveStatus />
+    </div>
 
     <main class="px-4 pb-[calc(var(--tabbar-h)+1.5rem)] md:ml-56 md:px-10">
       <div class="mx-auto w-full max-w-3xl">

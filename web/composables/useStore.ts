@@ -11,7 +11,8 @@ import type {
   DayAvailability, DeliveryReport, InstructionKind, InstructionNote, NoteSource, Person, Recipient, Route, Shift,
   ShiftFeedback,
 } from '~/utils/models'
-import { coverage, isDelivered, isOpenIssue, needsReview, newID } from '~/utils/models'
+import { coverage, displayName, isDelivered, isOpenIssue, needsReview, newID } from '~/utils/models'
+import { kindInfo } from '~/utils/labels'
 import {
   feedbackJSON, iso, noteFromRow, noteRow, personFromRow, personWrite, recipientFromRow, recipientRow,
   reportFromRow, reportRow, routeFromRow, routeRow, shiftFromRow, shiftRow, swapJSON,
@@ -46,6 +47,13 @@ class AppStore {
   currentUserID: string | null = null
   errorMessage: string | null = null
   isWorking = false
+  /** Writes still on their way to the server (P2: "edits sometimes didn't save"). */
+  pendingSaves = 0
+  lastSavedAt: Date | null = null
+  /** Set when a write fails; cleared by the next successful one. */
+  saveFailure: string | null = null
+  /** Delivery problems that arrived since the coordinator opened the app, waiting to be announced. */
+  incomingIssues: DeliveryReport[] = []
 
   // MARK: Session lifecycle
 
@@ -88,6 +96,8 @@ class AppStore {
   /** Fetches everything this user is allowed to see (row-level security decides what that is). */
   async reload() {
     const supabase = useSupabase()
+    const known = new Set(this.reports.map((x) => x.id))
+    const announce = this.phase === 'ready' && !this.isWorking
     try {
       const [p, r, n, ro, s, re] = await Promise.all([
         must(supabase.from('profiles').select()),
@@ -111,6 +121,9 @@ class AppStore {
       this.shifts = ((s.data ?? []) as ShiftRow[]).map(shiftFromRow)
       this.reports = ((re.data ?? []) as ReportRow[]).map(reportFromRow).filter((x): x is DeliveryReport => !!x)
       this.currentUserID = this.people.find((x) => x.userID && x.userID === authUserID)?.id ?? null
+      if (announce && this.isCoordinator) {
+        this.incomingIssues.push(...this.reports.filter((x) => !known.has(x.id) && isOpenIssue(x)))
+      }
     } catch (error) {
       this.show(error)
     }
@@ -135,12 +148,21 @@ class AppStore {
     this.errorMessage = friendlyMessage(error)
   }
 
-  /** Runs a server write in the background; on failure, shows why and resyncs. */
-  private sync(operation: () => Promise<unknown>) {
-    operation().catch(async (error) => {
-      this.show(error)
-      await this.reload()
-    })
+  /** Runs a server write in the background. On failure, says plainly what was lost and
+   *  resyncs, so the screen never shows a change the server doesn't have. */
+  private sync(operation: () => Promise<unknown>, what = 'Your last change') {
+    this.pendingSaves++
+    operation()
+      .then(() => {
+        this.lastSavedAt = new Date()
+        this.saveFailure = null
+      })
+      .catch(async (error) => {
+        const reason = friendlyMessage(error).replace(/\.$/, '')
+        this.saveFailure = `${what} didn't save (${reason}). The screen now shows what's on the server, so please make the change again.`
+        await this.reload()
+      })
+      .finally(() => { this.pendingSaves-- })
   }
 
   // MARK: Auth
@@ -195,7 +217,7 @@ class AppStore {
     if (!p) return
     p.availability = days
     p.availabilityNote = note
-    this.sync(() => must(useSupabase().from('profiles').update({ availability: days, availability_note: note }).eq('id', personID)))
+    this.sync(() => must(useSupabase().from('profiles').update({ availability: days, availability_note: note }).eq('id', personID)), 'Your availability')
   }
 
   // MARK: Shifts (volunteer)
@@ -221,20 +243,20 @@ class AppStore {
     return this.shifts.filter((s) => s.claimantID === personID && !isPast(s.date)).sort((a, b) => +a.date - +b.date)
   }
 
-  private rpc(fn: string, params: Record<string, unknown>) {
-    this.sync(() => must(useSupabase().rpc(fn, params)))
+  private rpc(fn: string, params: Record<string, unknown>, what?: string) {
+    this.sync(() => must(useSupabase().rpc(fn, params)), what)
   }
 
   checkIn(shiftID: string) {
     const s = this.shift(shiftID); if (!s) return
     s.checkedInAt = new Date()
-    this.rpc('check_in', { shift_id: shiftID })
+    this.rpc('check_in', { shift_id: shiftID }, 'Your check-in')
   }
 
   requestSwap(shiftID: string, reason: string, preferredDate: Date | null) {
     const s = this.shift(shiftID); if (!s) return
     s.swapRequest = { reason, preferredDate, requestedAt: new Date() }
-    this.rpc('request_swap', { shift_id: shiftID, reason, preferred_date: iso(preferredDate) })
+    this.rpc('request_swap', { shift_id: shiftID, reason, preferred_date: iso(preferredDate) }, 'Your swap request')
   }
 
   cancelSwap(shiftID: string) {
@@ -247,7 +269,7 @@ class AppStore {
   claim(shiftID: string, personID: string) {
     const s = this.shift(shiftID); if (!s) return
     s.claimantID = personID
-    this.rpc('claim_shift', { shift_id: shiftID })
+    this.rpc('claim_shift', { shift_id: shiftID }, 'Your offer to take this shift')
   }
 
   withdrawClaim(shiftID: string) {
@@ -282,7 +304,7 @@ class AppStore {
   private pushCoverage(shiftID: string) {
     const s = this.shift(shiftID); if (!s) return
     const values = { volunteer_id: s.volunteerID, claimant_id: s.claimantID, swap_request: swapJSON(s.swapRequest) }
-    this.sync(() => must(useSupabase().from('shifts').update(values).eq('id', shiftID)))
+    this.sync(() => must(useSupabase().from('shifts').update(values).eq('id', shiftID)), 'The coverage change')
   }
 
   approveClaim(shiftID: string) {
@@ -342,7 +364,7 @@ class AppStore {
 
   record(report: DeliveryReport) {
     this.reports.push(report)
-    this.sync(() => must(useSupabase().from('delivery_reports').insert(reportRow(report))))
+    this.sync(() => must(useSupabase().from('delivery_reports').insert(reportRow(report))), 'The delivery report')
   }
 
   get openIssues() { return this.reports.filter(isOpenIssue).sort((a, b) => +b.timestamp - +a.timestamp) }
@@ -355,7 +377,7 @@ class AppStore {
     const now = new Date()
     r.resolvedAt = now
     r.resolution = resolution
-    this.sync(() => must(useSupabase().from('delivery_reports').update({ resolved_at: now.toISOString(), resolution }).eq('id', reportID)))
+    this.sync(() => must(useSupabase().from('delivery_reports').update({ resolved_at: now.toISOString(), resolution }).eq('id', reportID)), 'The resolution')
   }
 
   get recentFeedback() {
@@ -375,7 +397,7 @@ class AppStore {
       confirmedBy: null, confirmedAt: null, originalText: null,
     }
     r.notes.push(note)
-    this.sync(() => must(useSupabase().from('instruction_notes').insert(noteRow(note, recipientID))))
+    this.sync(() => must(useSupabase().from('instruction_notes').insert(noteRow(note, recipientID))), 'Your suggested update')
   }
 
   /** Supersedes every other active note of `kind` on the server. */
@@ -401,7 +423,7 @@ class AppStore {
       await this.supersedeOthers(recipientID, kind, noteID)
       await must(useSupabase().from('instruction_notes')
         .update({ status: 'confirmed', confirmed_by: by, confirmed_at: now.toISOString() }).eq('id', noteID))
-    })
+    }, 'Confirming the instruction')
   }
 
   /** Coordinator publishes a new confirmed instruction, replacing the current ones of that kind. */
@@ -417,13 +439,13 @@ class AppStore {
     this.sync(async () => {
       await this.supersedeOthers(recipientID, kind, null)
       await must(useSupabase().from('instruction_notes').insert(noteRow(note, recipientID)))
-    })
+    }, `The new "${kindInfo[kind].title}" instruction`)
   }
 
   dismiss(noteID: string, recipientID: string) {
     const n = this.recipient(recipientID)?.notes.find((x) => x.id === noteID)
     if (n) n.status = 'superseded'
-    this.sync(() => must(useSupabase().from('instruction_notes').update({ status: 'superseded' }).eq('id', noteID)))
+    this.sync(() => must(useSupabase().from('instruction_notes').update({ status: 'superseded' }).eq('id', noteID)), 'Dismissing the note')
   }
 
   updateDetails(recipientID: string, dietary: string[], accessibility: string[]) {
@@ -431,7 +453,24 @@ class AppStore {
     r.dietaryNotes = dietary
     r.accessibilityNotes = accessibility
     this.sync(() => must(useSupabase().from('recipients')
-      .update({ dietary_notes: dietary, accessibility_notes: accessibility }).eq('id', recipientID)))
+      .update({ dietary_notes: dietary, accessibility_notes: accessibility }).eq('id', recipientID)), 'The needs & preferences change')
+  }
+
+  /** Contact and meal details a coordinator keeps current (P2 updated route sheets nightly). */
+  updateRecipientInfo(recipientID: string, info: Pick<Recipient, 'unit' | 'phone' | 'emergencyContact' | 'mealType' | 'mealCount'>) {
+    const r = this.recipient(recipientID); if (!r) return
+    Object.assign(r, info)
+    this.sync(() => must(useSupabase().from('recipients').update({
+      unit: info.unit || null, phone: info.phone, emergency_contact: info.emergencyContact,
+      meal_type: info.mealType, meal_count: info.mealCount,
+    }).eq('id', recipientID)), `${displayName(r)}'s details`)
+  }
+
+  /** The coordinator records a check-in at pickup, e.g. for a volunteer who works from the paper sheet. */
+  setCheckedIn(shiftID: string, checkedIn: boolean) {
+    const s = this.shift(shiftID); if (!s) return
+    s.checkedInAt = checkedIn ? new Date() : null
+    this.sync(() => must(useSupabase().from('shifts').update({ checked_in_at: iso(s.checkedInAt) }).eq('id', shiftID)), 'The check-in')
   }
 
   // MARK: Demo data (coordinators)

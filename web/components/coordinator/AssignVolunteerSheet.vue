@@ -16,34 +16,47 @@ const sections = computed(() => {
     { title: 'Already on another route that day', people: vs.filter((p) => busy.value.has(p.id)) },
   ].filter((x) => x.people.length)
 })
+const toast = useToast()
 function assign(p: Person | null) {
+  const s = shift.value, r = route.value
+  if (!s || !r) return
+  const previous = s.volunteerID
   store.assign(props.shiftId, p?.id ?? null)
+  toast.add({
+    title: p ? `${p.name} is on ${routeName(r)}, ${dayTitle(s.date)}` : `${routeName(r)} on ${dayTitle(s.date)} is now open`,
+    description: p ? "It's on their Shifts list. Give them a call so they know." : 'Volunteers can now pick it up from Open shifts.',
+    icon: 'i-lucide-circle-check', color: 'success',
+    actions: [{ label: 'Undo', color: 'neutral', variant: 'outline', onClick: () => store.assign(props.shiftId, previous) }],
+  })
   emit('close')
 }
 </script>
 <template>
   <Sheet title="Assign volunteer" @close="emit('close')">
     <div v-if="shift && route" class="flex flex-col gap-5 pt-1">
-      <AppCard>
-        <div><p class="font-semibold">{{ routeTitle(route) }}</p><p class="text-muted">{{ longDay(shift.date) }} · Pickup {{ Program.pickupTime }}</p></div>
-      </AppCard>
+      <div>
+        <p class="font-medium text-highlighted">{{ routeTitle(route) }}</p>
+        <p class="text-sm text-muted">{{ longDay(shift.date) }} · Pickup {{ Program.pickupTime }} · {{ route.stopIDs.length }} stops</p>
+        <p v-if="store.person(shift.volunteerID)" class="text-sm text-muted">Currently: {{ store.person(shift.volunteerID)!.name }}</p>
+      </div>
       <section v-for="sec in sections" :key="sec.title" class="flex flex-col gap-1.5">
         <h3 class="eyebrow px-1">{{ sec.title }}</h3>
         <div class="divide-y divide-default overflow-hidden panel">
-          <button v-for="p in sec.people" :key="p.id" type="button" class="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-elevated/50" @click="assign(p)">
-            <Avatar :initials="initials(p.name)" :size="38" />
-            <div class="flex flex-1 flex-col gap-0.5">
-              <span class="font-semibold">{{ p.name }}</span>
-              <span class="text-xs text-muted">{{ store.shiftCount(p.id, shift.date) }} shift{{ store.shiftCount(p.id, shift.date) === 1 ? '' : 's' }} this week</span>
+          <div v-for="p in sec.people" :key="p.id" class="flex items-center gap-3 px-4 py-3">
+            <Avatar :initials="initials(p.name)" :size="36" />
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class="font-medium text-highlighted">{{ p.name }}</span>
+              <span class="text-xs text-muted">{{ p.phone || 'No phone on file' }} · {{ store.shiftCount(p.id, shift.date) }} shift{{ store.shiftCount(p.id, shift.date) === 1 ? '' : 's' }} this week</span>
               <span v-if="availabilityNoteOn(p, shift.date)" class="flex items-center gap-1 text-xs text-warning"><UIcon name="i-lucide-clock" class="size-3.5" />{{ availabilityNoteOn(p, shift.date) }}</span>
               <span v-if="p.availabilityNote" class="text-xs text-muted">{{ p.availabilityNote }}</span>
             </div>
-            <UIcon name="i-lucide-circle-check" v-if="shift.volunteerID === p.id" class="size-6 text-primary" />
-            <Pill v-else-if="shift.claimantID === p.id" text="Offered" tone="pending" />
-          </button>
+            <UButton v-if="phoneLink(p.phone)" :to="phoneLink(p.phone)!" icon="i-lucide-phone" :aria-label="`Call ${p.name}`" color="neutral" variant="ghost" />
+            <UBadge v-if="shift.volunteerID === p.id" label="Assigned" color="success" variant="subtle" />
+            <UButton v-else :label="shift.claimantID === p.id ? 'Approve offer' : 'Assign'" size="sm" :variant="shift.claimantID === p.id ? 'solid' : 'outline'" @click="assign(p)" />
+          </div>
         </div>
       </section>
-      <BigButton v-if="shift.volunteerID" kind="danger" @click="assign(null)">Remove volunteer (mark as open)</BigButton>
+      <UButton v-if="shift.volunteerID" label="Remove volunteer and mark the route open" color="error" variant="ghost" class="self-start" @click="assign(null)" />
     </div>
   </Sheet>
 </template>

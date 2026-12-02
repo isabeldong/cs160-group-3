@@ -8,6 +8,7 @@ const id = useRoute().params.id as string
 const r = computed(() => store.recipient(id))
 const editor = ref<{ kind: InstructionKind | null } | null>(null)
 const editingDetails = ref(false)
+const editingInfo = ref(false)
 const reports = computed(() => store.reportsForRecipient(id).slice(0, 5))
 const coordinatorName = computed(() => store.currentUser?.name ?? 'Coordinator')
 </script>
@@ -16,22 +17,27 @@ const coordinatorName = computed(() => store.currentUser?.name ?? 'Coordinator')
   <div v-if="r" class="flex flex-col gap-4">
     <PageHeader :title="displayName(r)" back="/recipients" back-label="Recipients" />
 
-    <AppCard roomy>
-      <h1 class="text-2xl font-semibold">{{ displayName(r) }}</h1>
-      <p class="-mt-2 text-muted">{{ fullAddress(r) }}</p>
-      <div class="flex flex-wrap gap-2">
+    <AppCard>
+      <div class="flex items-start gap-3">
+        <div class="min-w-0 flex-1">
+          <h1 class="text-xl font-semibold text-highlighted">{{ displayName(r) }}</h1>
+          <p class="text-muted">{{ fullAddress(r) }}</p>
+        </div>
+        <UButton label="Edit details" icon="i-lucide-pencil" color="neutral" variant="outline" size="sm" @click="editingInfo = true" />
+      </div>
+      <div class="flex flex-wrap gap-1.5">
         <Pill :text="`${r.mealType} × ${r.mealCount}`" icon="i-lucide-shopping-bag" tone="accent" />
         <Pill v-for="route in store.routesContaining(r.id)" :key="route.id" :text="routeTitle(route)" />
       </div>
-      <hr class="border-default">
-      <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-        <dt>Phone</dt><dd class="text-right text-muted">{{ r.phone }}</dd>
-        <dt>Emergency contact</dt><dd class="text-right text-muted">{{ r.emergencyContact }}</dd>
+      <dl class="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-2 border-t border-default pt-3 text-sm">
+        <dt class="text-muted">Phone</dt><dd>{{ r.phone || 'None on file' }}</dd>
+        <UButton v-if="phoneLink(r.phone)" :to="phoneLink(r.phone)!" icon="i-lucide-phone" :aria-label="`Call ${r.firstName}`" color="neutral" variant="ghost" size="sm" />
+        <span v-else />
+        <dt class="text-muted">Emergency contact</dt><dd>{{ r.emergencyContact || 'None on file' }}</dd>
+        <UButton v-if="phoneLink(r.emergencyContact)" :to="phoneLink(r.emergencyContact)!" icon="i-lucide-phone" aria-label="Call emergency contact" color="neutral" variant="ghost" size="sm" />
+        <span v-else />
       </dl>
-      <div class="flex gap-2.5">
-        <QuickAction title="Call" icon="i-lucide-phone" :href="phoneLink(r.phone)" />
-        <QuickAction title="Directions" icon="i-lucide-navigation" :href="directionsLink(r)" />
-      </div>
+      <UButton :to="directionsLink(r)" target="_blank" icon="i-lucide-navigation" label="Directions" color="neutral" variant="outline" size="sm" class="self-start" />
     </AppCard>
 
     <BigButton icon="i-lucide-audio-lines" @click="editor = { kind: null }">Record an update</BigButton>
@@ -59,6 +65,7 @@ const coordinatorName = computed(() => store.currentUser?.name ?? 'Coordinator')
     <NoteHistory :recipient="r" />
 
     <InstructionEditorSheet v-if="editor" :recipient-id="r.id" :initial-kind="editor.kind" @close="editor = null" />
+    <RecipientDetailsSheet v-if="editingInfo" :recipient="r" @close="editingInfo = false" />
     <NeedsEditorSheet v-if="editingDetails" :recipient="r" @close="editingDetails = false" />
   </div>
   <div v-else>
