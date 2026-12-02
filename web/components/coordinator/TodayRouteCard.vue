@@ -25,7 +25,7 @@ const review = computed(() => (route.value ? store.stops(route.value).filter(nee
     <div class="flex items-center gap-3.5 text-xs">
       <span class="flex-1 text-muted">{{ delivered }} of {{ total }} delivered</span>
       <span v-if="issues" class="flex items-center gap-1 font-semibold text-warning"><UIcon name="i-lucide-message-square-warning" class="size-4" />{{ issues }}</span>
-      <span v-if="review" class="flex items-center gap-1 font-semibold text-warning"><UIcon name="i-lucide-badge-check" class="size-4" />{{ review }} to confirm</span>
+      <span v-if="review" class="flex items-center gap-1 font-semibold text-warning"><UIcon name="i-lucide-badge-check" class="size-4" />{{ review }} note{{ review === 1 ? '' : 's' }} to confirm</span>
     </div>
   </NuxtLink>
 </template>

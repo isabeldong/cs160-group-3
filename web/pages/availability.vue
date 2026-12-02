@@ -15,9 +15,7 @@ useHead({ title: 'Availability' })
 </script>
 <template>
   <div class="flex flex-col gap-4">
-    <PageHeader title="Availability" back="/shifts" back-label="Shifts">
-      <template #trailing><UButton label="Save" icon="i-lucide-check" @click="save" /></template>
-    </PageHeader>
+    <PageHeader title="Availability" back="/shifts" back-label="Shifts" />
     <AvailabilityEditor v-model:days="days" v-model:note="note" />
     <BigButton icon="i-lucide-check" @click="save">Save</BigButton>
   </div>

@@ -17,10 +17,10 @@ export default defineAppConfig({
         { variant: ['solid', 'outline', 'soft'], class: 'transition-[background-color,translate,box-shadow] active:translate-y-0.5 active:shadow-none disabled:translate-y-0 aria-disabled:translate-y-0' },
         // Dark brown: darker still on hover.
         // Resting fill sits between brown-700 and the brown-800 hover, so hovering is a small step.
-        { color: 'primary', variant: 'solid', class: 'bg-[#5B3D2D] ring-2 ring-inset ring-brown-900 shadow-[0_2px_0_var(--color-brown-900)] hover:bg-brown-800 active:bg-brown-800' },
+        { color: 'primary', variant: 'solid', class: 'bg-[#5B3D2D] ring-2 ring-inset ring-brown-900 shadow-[0_2px_0_var(--color-brown-900)] hover:bg-brown-800 active:bg-brown-800 disabled:bg-brown-200 disabled:text-brown-500 disabled:ring-brown-200 disabled:shadow-none disabled:opacity-100 aria-disabled:bg-brown-200 aria-disabled:text-brown-500 aria-disabled:ring-brown-200 aria-disabled:shadow-none aria-disabled:opacity-100' },
         { color: 'success', variant: 'solid', class: 'bg-sage-600 text-white ring-2 ring-inset ring-sage-800 shadow-[0_2px_0_var(--color-sage-800)] hover:bg-sage-700 active:bg-sage-700' },
         // White.
-        { variant: 'outline', class: 'bg-card ring-2 ring-inset ring-brown-200 shadow-[0_2px_0_var(--color-brown-200)] hover:bg-[var(--card-hover)] active:bg-[var(--card-hover)]' },
+        { variant: 'outline', class: 'bg-card ring-2 ring-inset ring-brown-200 shadow-[0_2px_0_var(--color-brown-200)] hover:bg-[var(--card-hover)] active:bg-[var(--card-hover)] disabled:bg-card disabled:shadow-none aria-disabled:bg-card aria-disabled:shadow-none' },
         // Light tints.
         { color: 'error', variant: 'soft', class: 'bg-clay-100 text-clay-700 ring-2 ring-inset ring-clay-200 shadow-[0_2px_0_var(--color-clay-200)] hover:bg-clay-50 active:bg-clay-50' },
         { color: 'primary', variant: 'soft', class: 'bg-brown-100 text-brown-800 ring-2 ring-inset ring-brown-200 shadow-[0_2px_0_var(--color-brown-200)] hover:bg-brown-50 active:bg-brown-50' },

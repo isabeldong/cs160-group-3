@@ -5,7 +5,6 @@ const store = useStore()
 </script>
 <template>
   <div class="flex min-w-0 flex-1 items-center gap-3">
-    <Avatar :initials="recipient.firstName.slice(0, 1) + recipient.lastInitial" tone="gray" />
     <div class="flex min-w-0 flex-col gap-1">
       <span class="font-semibold">{{ displayName(recipient) }}</span>
       <span class="truncate text-sm text-muted">{{ fullAddress(recipient) }}</span>

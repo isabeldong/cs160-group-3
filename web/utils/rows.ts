@@ -1,3 +1,4 @@
+import { formatPhone } from './links'
 // Database row shapes (snake_case, matching supabase/migrations) and their mapping to the
 // app models — a port of the Rows enum in ios/MealsHelper/Services/SupabaseService.swift.
 // Dates are written as ISO-8601 strings, which the Swift client also reads and writes,
@@ -99,7 +100,7 @@ export function personFromRow(row: ProfileRow): Person {
     if (i >= 0) days[i] = { weekday: day.weekday, isAvailable: !!day.isAvailable, note: day.note ?? '' }
   }
   return {
-    id: row.id, userID: row.user_id, name: row.name, email: row.email, phone: row.phone,
+    id: row.id, userID: row.user_id, name: row.name, email: row.email, phone: formatPhone(row.phone),
     role: (row.role === 'coordinator' ? 'coordinator' : 'volunteer') as Role,
     availability: days, availabilityNote: row.availability_note ?? '',
   }

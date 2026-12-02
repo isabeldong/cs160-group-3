@@ -13,8 +13,8 @@ const note = defineModel<string>('note', { required: true })
       </div>
     </div>
     <label class="flex flex-col gap-1.5">
-      <span class="label">Time away</span>
-      <UTextarea v-model="note" :rows="2" placeholder="e.g. Away Dec 20 – Jan 3" autoresize class="w-full" />
+      <span class="label">Note</span>
+      <UTextarea v-model="note" :rows="2" placeholder="e.g. Bikes, short routes only" autoresize class="w-full" />
     </label>
   </div>
 </template>

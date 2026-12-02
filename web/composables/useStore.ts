@@ -179,7 +179,7 @@ class AppStore {
       options: {
         emailRedirectTo: window.location.origin,
         data: {
-          name: person.name, phone: person.phone, role: person.role,
+          name: person.name, phone: formatPhone(person.phone), role: person.role,
           availability: person.availability, availability_note: person.availabilityNote,
         },
       },

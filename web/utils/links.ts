@@ -1,5 +1,13 @@
 import type { Recipient } from './models'
 
+/** "(510) 555-0163" for US numbers however they were typed; anything else as-is. */
+export function formatPhone(number: string | null | undefined): string {
+  if (!number) return ''
+  let d = number.replace(/\D/g, '')
+  if (d.length === 11 && d.startsWith('1')) d = d.slice(1)
+  return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : number.trim()
+}
+
 export function phoneLink(number: string | null | undefined): string | null {
   if (!number) return null
   const digits = number.replace(/[^\d+]/g, '')

@@ -35,13 +35,13 @@ const availableThatDay = (p: Person) => isAvailableOn(p, props.shift.date)
     </div>
 
     <div v-if="cov === 'awaitingApproval'" class="flex gap-2.5">
-      <BigButton kind="secondary" icon="i-lucide-x" @click="store.declineClaim(shift.id)">Decline</BigButton>
-      <BigButton icon="i-lucide-check" @click="store.approveClaim(shift.id)">Confirm</BigButton>
+      <UButton label="Decline" icon="i-lucide-x" color="neutral" variant="outline" class="flex-1 justify-center" @click="store.declineClaim(shift.id)" />
+      <UButton label="Confirm" icon="i-lucide-check" class="flex-1 justify-center" @click="store.approveClaim(shift.id)" />
     </div>
-    <BigButton v-else-if="cov === 'swapRequested'" kind="secondary" icon="i-lucide-user-plus" @click="emit('assign')">Find a replacement</BigButton>
+    <UButton v-else-if="cov === 'swapRequested'" label="Find a replacement" icon="i-lucide-user-plus" color="neutral" variant="outline" block @click="emit('assign')" />
     <template v-else-if="cov === 'open'">
       <p class="flex items-center gap-1.5 text-sm text-muted"><UIcon name="i-lucide-users" class="size-4" />{{ free.length ? free.map((p) => firstName(p.name)).join(', ') : 'No one available' }}</p>
-      <BigButton icon="i-lucide-user-plus" @click="emit('assign')">Assign a volunteer</BigButton>
+      <UButton label="Assign a volunteer" icon="i-lucide-user-plus" block @click="emit('assign')" />
     </template>
   </AppCard>
 </template>

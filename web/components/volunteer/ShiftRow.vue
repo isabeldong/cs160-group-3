@@ -5,6 +5,7 @@ const props = defineProps<{ shift: Shift; showCoverage?: boolean }>()
 const store = useStore()
 const route = computed(() => store.route(props.shift.routeID))
 const today = computed(() => isToday(props.shift.date))
+const relative = computed(() => (['Today', 'Tomorrow'].includes(dayTitle(props.shift.date)) ? dayTitle(props.shift.date) : ''))
 </script>
 <template>
   <div class="flex min-w-0 flex-1 items-center gap-3.5 text-left">
@@ -14,7 +15,7 @@ const today = computed(() => isToday(props.shift.date))
     </div>
     <div v-if="route" class="flex min-w-0 flex-col gap-0.5">
       <span class="font-semibold">{{ routeTitle(route) }}</span>
-      <span class="text-sm text-muted">{{ dayTitle(shift.date) }} · Pickup {{ Program.pickupTime }} · {{ route.stopIDs.length }} stops · ~{{ route.estimatedMinutes }} min</span>
+      <span class="text-sm text-muted"><template v-if="relative">{{ relative }} · </template>Pickup {{ Program.pickupTime }} · {{ route.stopIDs.length }} stops · ~{{ route.estimatedMinutes }} min</span>
       <span v-if="showCoverage"><Pill :text="coverageInfo[coverage(shift)].title" :icon="coverageInfo[coverage(shift)].icon" :tone="coverageInfo[coverage(shift)].tone" /></span>
     </div>
   </div>

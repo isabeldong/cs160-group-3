@@ -31,7 +31,7 @@ useHead(() => ({ title: report.value ? `${recipient.value ? displayName(recipien
 
     <div class="flex gap-2.5">
       <QuickAction :title="`Call ${recipient.firstName}`" icon="i-lucide-phone" :href="phoneLink(recipient.phone)" />
-      <QuickAction title="Emergency contact" icon="i-lucide-siren" tone="attention" :href="phoneLink(recipient.emergencyContact)" />
+      <QuickAction title="Emergency contact" icon="i-lucide-siren" tone="danger" :href="phoneLink(recipient.emergencyContact)" />
     </div>
 
     <AppCard v-if="report.resolvedAt">

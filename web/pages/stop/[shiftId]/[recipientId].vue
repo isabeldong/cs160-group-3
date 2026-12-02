@@ -45,7 +45,7 @@ useHead(() => ({ title: recipient.value ? `Stop ${index.value + 1} · ${displayN
     <div class="flex gap-2.5">
       <QuickAction title="Directions" icon="i-lucide-navigation" :href="directionsLink(recipient)" />
       <QuickAction :title="`Call ${recipient.firstName}`" icon="i-lucide-phone" :href="phoneLink(recipient.phone)" />
-      <QuickAction title="Coordinator" icon="i-lucide-shield-check" tone="attention" :href="phoneLink(store.coordinator?.phone)" />
+      <QuickAction title="Coordinator" icon="i-lucide-shield-check" :href="phoneLink(store.coordinator?.phone)" />
     </div>
 
     <AppCard>

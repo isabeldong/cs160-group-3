@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Shift } from '~/utils/models'
 import { coverage } from '~/utils/models'
 definePageMeta({ role: 'coordinator' })
 const store = useStore()
@@ -10,7 +11,10 @@ const days = computed(() => {
   for (const s of store.upcomingShifts(horizon.value)) seen.set(startOfDay(s.date).getTime(), s.date)
   return [...seen.entries()].sort(([a], [b]) => a - b).map(([, d]) => d)
 })
-const dayLabel = (d: Date) => (['Today', 'Tomorrow'].includes(dayTitle(d)) ? `${dayTitle(d)} · ${monthDay(d)}` : longDay(d))
+const shortDate = (d: Date) => `${weekdayAbbrev(d)}, ${monthDay(d)}`
+const dayLabel = (d: Date) => (['Today', 'Tomorrow'].includes(dayTitle(d)) ? `${dayTitle(d)} · ${shortDate(d)}` : shortDate(d))
+const who = (s: Shift) => store.person(s.volunteerID)?.name ?? store.person(s.claimantID)?.name ?? 'Open'
+const whoTone = (s: Shift) => (s.volunteerID ? '' : s.claimantID ? 'text-info' : 'text-error')
 const dots = { covered: 'bg-success', swapRequested: 'bg-warning', awaitingApproval: 'bg-info', open: 'bg-error' } as const
 useHead({ title: 'Coverage' })
 </script>
@@ -35,7 +39,7 @@ useHead({ title: 'Coverage' })
         <button v-for="shift in store.shiftsOn(d)" :key="shift.id" type="button" class="tappable -mx-2 flex items-center gap-2.5 rounded-md px-2 py-0.5 text-left" @click="assigning = shift.id">
           <span :class="['size-2.5 shrink-0 rounded-full', dots[coverage(shift)]]" />
           <span class="w-16 shrink-0 text-sm font-semibold">{{ store.route(shift.routeID) ? routeName(store.route(shift.routeID)!) : '' }}</span>
-          <span :class="['flex-1 truncate text-sm', shift.volunteerID ? '' : 'text-error']">{{ store.person(shift.volunteerID)?.name ?? 'Open' }}</span>
+          <span :class="['flex-1 truncate text-sm', whoTone(shift)]">{{ who(shift) }}</span>
           <UIcon :name="coverageInfo[coverage(shift)].icon" v-if="coverage(shift) !== 'covered'" :class="['size-4', toneText[coverageInfo[coverage(shift)].tone]]" />
           <UIcon name="i-lucide-chevron-right" class="size-4 text-dimmed" />
         </button>
