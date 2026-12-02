@@ -16,7 +16,8 @@ export default defineAppConfig({
       compoundVariants: [
         { variant: ['solid', 'outline', 'soft'], class: 'transition-[background-color,translate,box-shadow] active:translate-y-0.5 active:shadow-none disabled:translate-y-0 aria-disabled:translate-y-0' },
         // Dark brown: darker still on hover.
-        { color: 'primary', variant: 'solid', class: 'ring-2 ring-inset ring-brown-900 shadow-[0_2px_0_var(--color-brown-900)] hover:bg-brown-800 active:bg-brown-800' },
+        // Resting fill sits between brown-700 and the brown-800 hover, so hovering is a small step.
+        { color: 'primary', variant: 'solid', class: 'bg-[#5B3D2D] ring-2 ring-inset ring-brown-900 shadow-[0_2px_0_var(--color-brown-900)] hover:bg-brown-800 active:bg-brown-800' },
         // White.
         { variant: 'outline', class: 'bg-card ring-2 ring-inset ring-brown-200 shadow-[0_2px_0_var(--color-brown-200)] hover:bg-[var(--card-hover)] active:bg-[var(--card-hover)]' },
         // Light tints.
