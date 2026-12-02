@@ -8,11 +8,28 @@ export default defineAppConfig({
       error: 'clay',
       info: 'dusk',
     },
+    // Buttons follow StyledButtonLink from the platform app: a 2px border one shade darker than
+    // the fill, the same colour as a 2px ledge underneath, and a press that sinks onto the ledge.
+    // Rings are inset so they don't change the button's size.
     button: {
       slots: { base: 'font-medium' },
-      // Solid primary darkens on hover and press instead of fading to 75%.
-      compoundVariants: [{ color: 'primary', variant: 'solid', class: 'hover:bg-brown-800 active:bg-brown-900' }],
+      compoundVariants: [
+        { variant: ['solid', 'outline', 'soft'], class: 'transition-[background-color,translate,box-shadow] active:translate-y-0.5 active:shadow-none disabled:translate-y-0 aria-disabled:translate-y-0' },
+        // Dark brown: darker still on hover.
+        { color: 'primary', variant: 'solid', class: 'ring-2 ring-inset ring-brown-900 shadow-[0_2px_0_var(--color-brown-900)] hover:bg-brown-800 active:bg-brown-800' },
+        // White.
+        { variant: 'outline', class: 'bg-card ring-2 ring-inset ring-brown-200 shadow-[0_2px_0_var(--color-brown-200)] hover:bg-[var(--card-hover)] active:bg-[var(--card-hover)]' },
+        // Light tints.
+        { color: 'error', variant: 'soft', class: 'bg-clay-100 text-clay-700 ring-2 ring-inset ring-clay-200 shadow-[0_2px_0_var(--color-clay-200)] hover:bg-clay-50 active:bg-clay-50' },
+        { color: 'neutral', variant: 'soft', class: 'bg-brown-100 text-brown-700 ring-2 ring-inset ring-brown-200 shadow-[0_2px_0_var(--color-brown-200)] hover:bg-brown-50 active:bg-brown-50' },
+      ],
     },
+    // Text fields and selects are white on the cream page.
+    input: { variants: { variant: { outline: 'text-highlighted bg-card ring ring-inset ring-accented' } } },
+    textarea: { variants: { variant: { outline: 'text-highlighted bg-card ring ring-inset ring-accented' } } },
+    inputNumber: { variants: { variant: { outline: 'text-highlighted bg-card ring ring-inset ring-accented' } } },
+    select: { variants: { variant: { outline: 'text-highlighted bg-card ring ring-inset ring-accented hover:bg-[var(--card-hover)] disabled:bg-card' } } },
+    selectMenu: { variants: { variant: { outline: 'text-highlighted bg-card ring ring-inset ring-accented hover:bg-[var(--card-hover)] disabled:bg-card' } } },
     modal: { slots: { content: 'rounded-lg ring-2', title: 'font-serif text-xl font-semibold' } },
   },
 })
