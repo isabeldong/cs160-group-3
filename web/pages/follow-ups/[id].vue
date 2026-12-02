@@ -15,7 +15,7 @@ const editing = ref(false)
     <AppCard roomy>
       <div class="flex items-center gap-3">
         <UIcon :name="outcomeInfo[report.outcome].icon" :class="['size-6 shrink-0', toneText[outcomeInfo[report.outcome].tone]]" />
-        <div><p class="text-xl font-semibold">{{ outcomeInfo[report.outcome].title }}</p><p class="text-sm text-muted">{{ longDay(report.timestamp) }} at {{ timeOf(report.timestamp) }}</p></div>
+        <div><p class="font-serif text-xl font-bold">{{ outcomeInfo[report.outcome].title }}</p><p class="text-sm text-muted">{{ longDay(report.timestamp) }} at {{ timeOf(report.timestamp) }}</p></div>
       </div>
       <p v-if="report.note" class="italic">“{{ report.note }}”</p>
       <div v-if="volunteer" class="flex items-center">

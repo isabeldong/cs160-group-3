@@ -86,7 +86,7 @@ const coordinatorName = computed(() => store.coordinator ? firstName(store.coord
       <EmptyState icon="i-lucide-sun" title="No route today" description="Enjoy your day! Your next shift is below." />
       <AppCard v-if="nextShift && store.route(nextShift.routeID)">
         <p class="eyebrow">Next shift</p>
-        <p class="text-xl font-semibold">{{ routeTitle(store.route(nextShift.routeID)!) }}</p>
+        <p class="font-serif text-xl font-bold">{{ routeTitle(store.route(nextShift.routeID)!) }}</p>
         <p class="text-muted">{{ longDay(nextShift.date) }} · Pickup {{ Program.pickupTime }}</p>
       </AppCard>
     </template>

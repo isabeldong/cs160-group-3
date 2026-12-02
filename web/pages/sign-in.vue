@@ -26,7 +26,7 @@ async function signIn() {
     <UButton to="/welcome" icon="i-lucide-chevron-left" label="Back" color="neutral" variant="ghost" class="-ml-2.5 self-start" />
     <form class="flex flex-col gap-5 pt-8" @submit.prevent="signIn">
       <div class="flex flex-col gap-1">
-        <h1 class="text-2xl font-semibold text-highlighted">Sign in</h1>
+        <h1 class="text-2xl text-highlighted">Welcome back</h1>
         <p class="text-sm text-muted">Use the email and password you signed up with.</p>
       </div>
       <UFormField label="Email">

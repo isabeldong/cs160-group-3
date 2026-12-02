@@ -1,34 +1,67 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
+/* Cotham Sans by Sébastien Sanfilippo (SIL OFL 1.1, see /fonts/cotham/OFL.txt). One weight;
+   characters it lacks (e.g. straight quotes, #, %) fall back to the system font. */
+@font-face {
+  font-family: 'Cotham Sans';
+  src: url('/fonts/cotham/CothamSans.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
-  --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Cotham Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Libre Baskerville', ui-serif, Georgia, serif;
+
+  /* The brown palette from the Electric Time project. */
+  --color-brown-50: #FAF2EF;
+  --color-brown-100: #F0E4E0;
+  --color-brown-200: #D9C6BD;
+  --color-brown-300: #C1ABA0;
+  --color-brown-400: #A99387;
+  --color-brown-500: #957666;
+  --color-brown-600: #805E4E;
+  --color-brown-700: #684B3C;
+  --color-brown-800: #4F2E1E;
+  --color-brown-900: #381D10;
+  --color-brown-950: #28150B;
 }
 @theme inline {
   --color-card: var(--card);
 }
 
 :root {
-  --ui-radius: 0.375rem;
-  --ui-primary: var(--ui-color-primary-700);
-  --ui-bg: var(--ui-color-neutral-50);
-  --ui-bg-elevated: var(--ui-color-neutral-100);
+  --ui-radius: 0.625rem;
+  --ui-primary: var(--color-brown-700);
+  --ui-bg: var(--color-brown-50);
+  --ui-bg-muted: #F5EAE6;
+  --ui-bg-elevated: var(--color-brown-100);
+  --ui-bg-accented: var(--color-brown-200);
+  --ui-border: #EADCD6;
+  --ui-border-muted: var(--color-brown-100);
+  --ui-border-accented: var(--color-brown-200);
+  --ui-text-dimmed: var(--color-brown-400);
+  --ui-text-muted: var(--color-brown-600);
+  --ui-text-toned: var(--color-brown-700);
+  --ui-text: var(--color-brown-900);
+  --ui-text-highlighted: var(--color-brown-950);
   --card: #fff;
-}
-.dark {
-  --ui-primary: var(--ui-color-primary-400);
-  --ui-bg: var(--ui-color-neutral-950);
-  --ui-bg-elevated: var(--ui-color-neutral-800);
-  --card: var(--ui-color-neutral-900);
 }
 
 html { -webkit-tap-highlight-color: transparent; }
 
-/* A white panel on the warm grey page. */
+/* Titles in Libre Baskerville. */
+h1, h2, h3, .font-serif { font-family: var(--font-serif); letter-spacing: -0.01em; }
+h1 { font-weight: 700; }
+
+/* A white panel on the warm page. */
 @utility panel {
   background-color: var(--card);
   border: 1px solid var(--ui-border);
-  border-radius: calc(var(--ui-radius) * 2);
+  border-radius: calc(var(--ui-radius) * 1.6);
+  box-shadow: 0 1px 2px rgb(56 29 16 / 0.04);
 }
 
 /* Small section label above a group of rows. */

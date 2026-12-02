@@ -6,7 +6,7 @@ const alert = computed(() => props.value !== '0' && !props.value.includes('/'))
 </script>
 <template>
   <component :is="to ? NuxtLink : 'div'" :to="to" class="panel flex flex-col gap-1 p-4 transition-colors hover:border-accented">
-    <span :class="['text-2xl font-semibold tabular-nums', alert ? toneText[tone] : 'text-highlighted']">{{ value }}</span>
+    <span :class="['font-serif text-3xl font-bold tabular-nums', alert ? toneText[tone] : 'text-highlighted']">{{ value }}</span>
     <span class="text-sm text-muted">{{ label }}</span>
   </component>
 </template>

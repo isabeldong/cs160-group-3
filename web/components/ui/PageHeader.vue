@@ -17,7 +17,7 @@ useHead(() => ({ title: props.title ? `${props.title} · Meals Helper` : 'Meals 
     <div class="ml-auto flex items-center gap-1 pr-2"><slot name="trailing" /></div>
   </header>
   <header v-else class="flex items-center justify-between gap-3 pt-[max(1.25rem,env(safe-area-inset-top))] md:pt-8">
-    <h1 class="text-xl font-semibold text-highlighted">{{ title }}</h1>
+    <h1 class="text-2xl text-highlighted">{{ title }}</h1>
     <div class="flex items-center gap-2"><slot name="trailing" /></div>
   </header>
 </template>

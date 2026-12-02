@@ -14,6 +14,17 @@ export default defineNuxtConfig({
   // Bundle the icons we use so they render offline and without the Iconify API.
   icon: { clientBundle: { scan: true } },
 
+  // Light theme only: warm browns on cream.
+  colorMode: { preference: 'light', fallback: 'light' },
+
+  fonts: {
+    families: [
+      { name: 'Libre Baskerville', provider: 'google', weights: [400, 700], styles: ['normal', 'italic'] },
+      // Self-hosted in public/fonts (not on Google Fonts).
+      { name: 'Cotham Sans', provider: 'none' },
+    ],
+  },
+
   components: [{ path: '~/components', pathPrefix: false }],
 
   runtimeConfig: {
@@ -35,8 +46,7 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'description', content: 'Current instructions for every stop. Covered routes for every day.' },
-        { name: 'theme-color', content: '#fafaf9', media: '(prefers-color-scheme: light)' },
-        { name: 'theme-color', content: '#0c0a09', media: '(prefers-color-scheme: dark)' },
+        { name: 'theme-color', content: '#FAF2EF' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },

@@ -34,11 +34,11 @@ function isActive(tab: Tab) {
 <template>
   <div class="min-h-dvh [--tabbar-h:calc(60px+env(safe-area-inset-bottom))] md:[--tabbar-h:0px]">
     <!-- Sidebar (tablet / desktop) -->
-    <nav class="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-default bg-card px-3 py-5 md:flex" aria-label="Main">
-      <p class="mb-6 px-2.5 text-sm font-semibold text-highlighted">Meals on Wheels <span class="font-normal text-muted">Helper</span></p>
+    <nav class="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-default bg-card px-3 py-5 md:flex" aria-label="Main">
+      <AppLogo class="mb-6 px-1.5" />
       <div class="flex flex-col gap-0.5">
         <NuxtLink v-for="tab in tabs" :key="tab.to" :to="tab.to"
-          :class="['flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors', isActive(tab) ? 'bg-elevated font-medium text-highlighted' : 'text-muted hover:bg-elevated/60 hover:text-default']">
+          :class="['flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors', isActive(tab) ? 'bg-brown-100 font-medium text-brown-900' : 'text-muted hover:bg-brown-100/60 hover:text-default']">
           <UIcon :name="tab.icon" class="size-4" />
           <span class="flex-1">{{ tab.label }}</span>
           <UBadge v-if="tab.badge" :label="String(tab.badge)" color="error" variant="subtle" size="sm" />
@@ -60,7 +60,7 @@ function isActive(tab: Tab) {
       <SaveStatus />
     </div>
 
-    <main class="px-4 pb-[calc(var(--tabbar-h)+1.5rem)] md:ml-56 md:px-10">
+    <main class="px-4 pb-[calc(var(--tabbar-h)+1.5rem)] md:ml-60 md:px-10">
       <div class="mx-auto w-full max-w-3xl">
         <slot />
       </div>

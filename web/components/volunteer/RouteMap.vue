@@ -28,7 +28,7 @@ function draw() {
   layer.clearLayers()
   const points = props.stops.map((s) => L.latLng(s.latitude, s.longitude))
   if (points.length > 1) {
-    L.polyline(points, { color: '#0f766e', opacity: 0.6, weight: 4, dashArray: '2 10', lineCap: 'round' }).addTo(layer)
+    L.polyline(points, { color: '#805E4E', opacity: 0.6, weight: 4, dashArray: '2 10', lineCap: 'round' }).addTo(layer)
   }
   props.stops.forEach((stop, i) => {
     const size = selection.value === stop.id ? 46 : 34

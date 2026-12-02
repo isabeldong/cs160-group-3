@@ -18,7 +18,7 @@ function reset() {
       <div class="flex items-center gap-4 py-1">
         <Avatar :initials="initials(user.name)" :size="60" />
         <div class="flex flex-col items-start gap-1">
-          <p class="text-xl font-semibold">{{ user.name }}</p>
+          <p class="font-serif text-xl font-bold">{{ user.name }}</p>
           <p class="text-muted">{{ user.email }}</p>
           <Pill :text="roleInfo[user.role].title" :icon="roleInfo[user.role].icon" tone="accent" />
         </div>

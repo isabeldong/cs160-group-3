@@ -5,6 +5,7 @@ import { coverage, isOpenIssue } from '~/utils/models'
 definePageMeta({ role: 'coordinator' })
 const store = useStore()
 const now = new Date()
+const greeting = `${now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening'}, ${store.currentUser ? firstName(store.currentUser.name) : 'there'}`
 const tomorrow = addDays(startOfDay(now), 1)
 const today = computed(() => store.shiftsOn(now))
 const checkedIn = computed(() => today.value.filter((s) => s.checkedInAt).length)
@@ -16,7 +17,7 @@ const route = (id: string) => store.route(id)
 
 <template>
   <div class="flex flex-col gap-4">
-    <PageHeader title="Overview">
+    <PageHeader :title="greeting">
       <template #trailing><span class="text-sm text-muted">{{ longDay(now) }}</span></template>
     </PageHeader>
 
@@ -31,7 +32,7 @@ const route = (id: string) => store.route(id)
         <h2 class="text-sm font-semibold text-highlighted">Needs you now</h2>
         <div class="panel divide-y divide-default">
           <p v-if="!problemsToday.length && !soonUncovered.length" class="flex items-center gap-2 px-4 py-3 text-sm text-muted">
-            <UIcon name="i-lucide-circle-check" class="size-4 text-success" />No delivery problems today, and today's and tomorrow's routes are covered.
+            <UIcon name="i-lucide-circle-check" class="size-4 text-success" />All calm: no delivery problems today, and every route is covered through tomorrow.
           </p>
 
           <div v-for="r in problemsToday" :key="r.id" class="flex flex-wrap items-start gap-3 px-4 py-3">
