@@ -14,7 +14,8 @@ const drafts = ref<Drafts>({})
 const aiKinds = ref(new Set<InstructionKind>())
 const isDrafting = ref(false)
 const usedModel = ref<boolean | null>(null)
-const speech = useSpeech((text) => (rawNote.value = text))
+// Speaking fills the note; tapping stop drafts the instructions straight away.
+const speech = useSpeech((text) => (rawNote.value = text), (text) => { if (text.trim()) void runDraft() })
 
 function currentText(kind: InstructionKind): string | null {
   if (!r.value) return null
