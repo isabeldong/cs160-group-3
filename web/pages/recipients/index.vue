@@ -33,6 +33,6 @@ const filtered = computed(() => {
         <RecipientRow :recipient="r" /><UIcon name="i-lucide-chevron-right" class="size-5 shrink-0 text-dimmed" />
       </NuxtLink>
     </div>
-    <EmptyState v-else icon="i-lucide-search" :title="query ? `No results for “${query}”` : 'No recipients'" :description="query ? 'Check the spelling or try a new search.' : undefined" />
+    <EmptyState v-else icon="i-lucide-search" :title="query ? `No results for “${query}”` : 'No recipients'" />
   </div>
 </template>

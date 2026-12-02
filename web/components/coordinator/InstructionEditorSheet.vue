@@ -91,30 +91,29 @@ function publish() {
   <Sheet v-if="r" :title="initialKind ? kindInfo[initialKind].title : `Update ${r.firstName}'s record`" size="lg" :locked="draftKinds.length > 0" @close="emit('close')">
     <div class="flex flex-col gap-5 pt-1">
       <AppCard roomy>
-        <p class="font-semibold">{{ initialKind ? 'Describe the change (optional)' : 'What changed?' }}</p>
-        <p class="text-sm text-muted">Speak or type a rough note — e.g. “Rosa's daughter called, front door's locked now, use the side door by the mailboxes and leave it on the mat.”</p>
+        <p class="font-semibold">Voice or text note</p>
         <div class="flex items-center gap-4">
           <button type="button" :aria-label="speech.isRecording.value ? 'Stop recording' : 'Record a voice note'"
-            :class="['relative flex size-14 shrink-0 items-center justify-center rounded-full text-inverted', speech.isRecording.value ? 'bg-error' : 'bg-primary']"
+            :class="['relative flex size-14 shrink-0 items-center justify-center rounded-lg text-inverted', speech.isRecording.value ? 'bg-error' : 'bg-primary']"
             @click="toggleRecording">
-            <span v-if="speech.isRecording.value" class="absolute -inset-[7px] animate-ping rounded-full border-[6px] border-error/40" />
+            <span v-if="speech.isRecording.value" class="absolute -inset-[7px] animate-ping rounded-lg border-[6px] border-error/40" />
             <UIcon name="i-lucide-square" v-if="speech.isRecording.value" class="size-6 fill-current" /><UIcon name="i-lucide-mic" v-else class="size-7" />
           </button>
           <div>
             <p class="text-sm font-semibold">{{ speech.isRecording.value ? 'Listening…' : 'Tap to speak' }}</p>
-            <p class="text-xs text-muted">{{ speech.supported ? 'Transcribed by your browser' : "Your browser can't transcribe — type instead" }}</p>
+            <p class="text-xs text-muted">{{ speech.supported ? '' : "Voice isn't supported in this browser" }}</p>
           </div>
         </div>
         <p v-if="speech.errorMessage.value" class="flex items-center gap-1.5 text-xs text-warning"><UIcon name="i-lucide-circle-alert" class="size-4 shrink-0" />{{ speech.errorMessage.value }}</p>
-        <UTextarea v-model="rawNote" :rows="4" placeholder="Or type the note here" autoresize class="w-full" />
+        <UTextarea v-model="rawNote" :rows="4" placeholder="Type a note" autoresize class="w-full" />
         <BigButton kind="secondary" icon="i-lucide-sparkles" :loading="isDrafting" :disabled="!rawNote.trim()" @click="runDraft">Draft instructions</BigButton>
       </AppCard>
 
       <section v-if="draftKinds.length" class="flex flex-col gap-3">
-        <h3 class="text-xl font-semibold">Review before publishing</h3>
+        <h3 class="text-xl font-semibold">Review</h3>
         <p v-if="usedModel !== null" class="flex items-start gap-1.5 text-xs text-muted">
           <UIcon :name="usedModel ? 'i-lucide-sparkles' : 'i-lucide-list-checks'" class="mt-0.5 size-4 shrink-0" />
-          {{ usedModel ? 'Drafted with AI. Check every detail — codes and locations especially.' : "AI drafting isn't available, so the note was split into sections with basic rules. Edit as needed." }}
+          {{ usedModel ? 'AI draft. Check codes and locations.' : 'Split into sections automatically' }}
         </p>
         <div v-for="kind in draftKinds" :key="kind"
           :class="['panel flex flex-col gap-2 p-4', aiKinds.has(kind) ? 'border-l-4 border-l-info' : '']">
@@ -136,7 +135,6 @@ function publish() {
     <template #footer>
       <div class="flex flex-col gap-1.5">
         <BigButton icon="i-lucide-badge-check" :disabled="!publishable.length" @click="publish">Confirm &amp; publish</BigButton>
-        <p class="text-center text-xs text-muted">Volunteers on {{ store.routesContaining(r.id).map(routeName).join(', ') || 'this route' }} see this the next time they open the stop.</p>
       </div>
     </template>
   </Sheet>

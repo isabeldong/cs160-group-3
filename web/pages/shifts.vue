@@ -31,12 +31,11 @@ function confirmPickUp() {
     <section class="flex flex-col gap-1.5">
       <h2 class="eyebrow px-1">Your shifts</h2>
       <div class="divide-y divide-default overflow-hidden panel">
-        <p v-if="!mine.length" class="px-4 py-3 text-muted">No upcoming shifts. Pick one up below.</p>
+        <p v-if="!mine.length" class="px-4 py-3 text-muted">No upcoming shifts</p>
         <button v-for="shift in mine" :key="shift.id" type="button" class="flex w-full px-4 py-3 hover:bg-elevated/50" @click="selected = shift.id">
           <ShiftRow :shift="shift" :show-coverage="coverage(shift) !== 'covered'" />
         </button>
       </div>
-      <p class="px-1 text-xs text-muted">Can't make it? Tap a shift to request a swap — other volunteers can pick it up.</p>
     </section>
 
     <section v-if="pending.length" class="flex flex-col gap-1.5">
@@ -53,7 +52,7 @@ function confirmPickUp() {
     <section class="flex flex-col gap-1.5">
       <h2 class="eyebrow px-1">Open shifts</h2>
       <div class="divide-y divide-default overflow-hidden panel">
-        <p v-if="!open.length" class="px-4 py-3 text-muted">Every route is covered right now.</p>
+        <p v-if="!open.length" class="px-4 py-3 text-muted">None right now</p>
         <div v-for="shift in open" :key="shift.id" class="flex flex-col gap-2.5 px-4 py-3">
           <ShiftRow :shift="shift" show-coverage />
           <p v-if="shift.swapRequest && store.person(shift.volunteerID)" class="text-xs text-muted">“{{ shift.swapRequest.reason }}” — {{ shortName(store.person(shift.volunteerID)!.name) }}</p>

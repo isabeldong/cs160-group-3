@@ -52,15 +52,13 @@ function save() {
       </AppCard>
 
       <label class="flex flex-col gap-2">
-        <span class="font-semibold">Add a note</span>
+        <span class="font-semibold">Note</span>
         <UTextarea v-model="note" :rows="3" :placeholder="notePrompt" autoresize class="w-full" />
-        <span class="flex items-center gap-1.5 text-xs text-muted"><UIcon name="i-lucide-mic" class="size-3.5" />Tip: use your keyboard's dictation to speak the note.</span>
       </label>
 
       <AppCard>
         <Toggle v-model="suggestChange">
-          <span class="block font-semibold">An instruction needs updating</span>
-          <span class="block text-sm text-muted">Your note goes to the coordinator to confirm.</span>
+          <span class="block font-semibold">Update an instruction</span>
         </Toggle>
         <template v-if="suggestChange">
           <USelect v-model="suggestKind" :items="INSTRUCTION_KINDS.map((k) => ({ label: kindInfo[k].title, value: k }))" aria-label="Which instruction" class="w-full" />
@@ -68,7 +66,7 @@ function save() {
         </template>
       </AppCard>
 
-      <p class="flex items-center gap-1.5 text-xs text-muted"><UIcon name="i-lucide-clock" class="size-4" />Time recorded automatically: {{ timeOf(now) }}</p>
+      <p class="flex items-center gap-1.5 text-xs text-muted"><UIcon name="i-lucide-clock" class="size-4" />{{ timeOf(now) }}</p>
     </div>
     <template #footer><BigButton :disabled="!outcome" @click="save">Save</BigButton></template>
   </Sheet>

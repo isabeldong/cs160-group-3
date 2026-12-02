@@ -16,7 +16,7 @@ const reviewNotes = computed(() => state.value.type === 'conflict' ? state.value
     </div>
 
     <p v-if="state.type === 'missing'" class="text-sm text-muted">
-      {{ kind === 'noAnswer' ? `Using program guidance: ${Program.noAnswerSteps.join(' ')}` : 'Nothing on file.' }}
+      {{ kind === 'noAnswer' ? 'Program default' : 'None on file' }}
     </p>
     <template v-else-if="state.type === 'confirmed'">
       <p>{{ state.note.text }}</p>
@@ -24,7 +24,6 @@ const reviewNotes = computed(() => state.value.type === 'conflict' ? state.value
       <UButton v-if="!state.note.confirmedBy" icon="i-lucide-badge-check" label="Confirm as current" variant="soft" size="sm" class="self-start" @click="store.confirm(state.note.id, recipient.id, coordinatorName)" />
     </template>
     <template v-else>
-      <p v-if="state.type === 'conflict'" class="text-sm text-warning">Volunteers see both of these until you pick one.</p>
       <div v-for="note in reviewNotes" :key="note.id" class="flex flex-col gap-2 rounded-md border border-default p-3">
         <p>{{ note.text }}</p>
         <ProvenanceLine :note="note" />

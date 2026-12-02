@@ -23,7 +23,6 @@ const route = (id: string) => store.route(id)
 
     <AppCard v-if="!store.routes.length">
       <p class="font-semibold text-highlighted">No routes yet</p>
-      <p class="text-sm text-muted">Load the sample data (3 routes, 12 fictional recipients and two weeks of shifts starting today) to try every part of the app.</p>
       <UButton icon="i-lucide-download" label="Load sample data" :loading="store.isWorking" class="self-start" @click="store.loadDemoData()" />
     </AppCard>
 
@@ -32,7 +31,7 @@ const route = (id: string) => store.route(id)
         <h2 class="text-sm font-semibold text-highlighted">Needs you now</h2>
         <div class="panel divide-y divide-default">
           <p v-if="!problemsToday.length && !soonUncovered.length" class="flex items-center gap-2 px-4 py-3 text-sm text-muted">
-            <UIcon name="i-lucide-circle-check" class="size-4 text-success" />All calm: no delivery problems today, and every route is covered through tomorrow.
+            <UIcon name="i-lucide-circle-check" class="size-4 text-success" />Nothing needs attention
           </p>
 
           <div v-for="r in problemsToday" :key="r.id" class="flex flex-wrap items-start gap-3 px-4 py-3">

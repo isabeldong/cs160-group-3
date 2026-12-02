@@ -19,15 +19,14 @@ function send() {
           <UButton v-for="k in INSTRUCTION_KINDS" :key="k" role="radio" :aria-checked="kind === k" :icon="kindInfo[k].icon" :label="kindInfo[k].title"
             :variant="kind === k ? 'solid' : 'outline'" :color="kind === k ? 'primary' : 'neutral'" @click="kind = k" />
         </div>
-        <p class="px-1 text-xs text-muted">Your note shows up next to the current instruction, marked as not confirmed, until {{ store.coordinator ? firstName(store.coordinator.name) : 'the coordinator' }} confirms it.</p>
       </div>
       <div class="flex flex-col gap-1.5">
         <p class="eyebrow px-1">Current</p>
         <AppCard><InstructionView :recipient="recipient" :kind="kind" :show-title="false" /></AppCard>
       </div>
       <label class="flex flex-col gap-1.5">
-        <span class="eyebrow px-1">What should it say?</span>
-        <UTextarea v-model="text" :rows="4" placeholder="e.g. Use the side door — front is locked now" autoresize class="w-full" />
+        <span class="eyebrow px-1">New instruction</span>
+        <UTextarea v-model="text" :rows="4" placeholder="New instruction" autoresize class="w-full" />
       </label>
     </div>
   </Sheet>

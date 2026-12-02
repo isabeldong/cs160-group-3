@@ -39,7 +39,7 @@ function cancelSwap() {
           <p v-if="store.person(shift.claimantID)" class="flex items-start gap-2 text-info">
             <UIcon name="i-lucide-hourglass" class="mt-0.5 size-4 shrink-0" />{{ shortName(store.person(shift.claimantID)!.name) }} offered to cover — waiting for {{ coordinatorFirst }} to confirm.
           </p>
-          <p v-else class="flex items-start gap-2 text-muted"><UIcon name="i-lucide-info" class="mt-0.5 size-4 shrink-0" />Posted to open shifts. You're still on this route until someone covers it.</p>
+          <p v-else class="flex items-start gap-2 text-muted"><UIcon name="i-lucide-info" class="mt-0.5 size-4 shrink-0" />Posted to open shifts</p>
           <BigButton kind="danger" @click="cancelSwap">Cancel swap request</BigButton>
         </AppCard>
       </section>
@@ -47,13 +47,12 @@ function cancelSwap() {
       <section v-else-if="!isToday(shift.date)" class="flex flex-col gap-1.5">
         <h3 class="eyebrow px-1">Request a swap</h3>
         <AppCard>
-          <UTextarea v-model="reason" :rows="2" placeholder="Reason (shared with the coordinator)" autoresize class="w-full" />
-          <Toggle v-model="offerAlternative">I could take another day instead</Toggle>
+          <UTextarea v-model="reason" :rows="2" placeholder="Reason" autoresize class="w-full" />
+          <Toggle v-model="offerAlternative">Offer another day</Toggle>
           <label v-if="offerAlternative" class="flex items-center justify-between gap-3">
             <span>Day</span><UInput v-model="alternative" type="date" :min="toDateInput(new Date())" class="w-full" />
           </label>
         </AppCard>
-        <p class="px-1 text-xs text-muted">Other volunteers will see this shift in Open shifts. You stay on the route until the coordinator confirms who's covering.</p>
         <BigButton class="mt-2" @click="requestSwap">Request swap</BigButton>
       </section>
 

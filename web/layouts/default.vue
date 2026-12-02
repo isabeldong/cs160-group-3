@@ -56,7 +56,7 @@ function isActive(tab: Tab) {
 
     <!-- Save state on phones: only while saving or after a failure. -->
     <div v-if="store.isCoordinator && (store.pendingSaves > 0 || store.saveFailure)"
-      class="fixed right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-40 rounded-full border border-default bg-card px-2.5 py-1 shadow-sm md:hidden">
+      class="fixed right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-40 rounded-md border border-default bg-card px-2.5 py-1 shadow-sm md:hidden">
       <SaveStatus />
     </div>
 

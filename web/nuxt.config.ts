@@ -19,9 +19,8 @@ export default defineNuxtConfig({
 
   fonts: {
     families: [
-      { name: 'Libre Baskerville', provider: 'google', weights: [400, 700], styles: ['normal', 'italic'] },
-      // Self-hosted in public/fonts (not on Google Fonts).
-      { name: 'Cotham Sans', provider: 'none' },
+      { name: 'Newsreader', provider: 'google', weights: [400, 500, 600], styles: ['normal', 'italic'] },
+      { name: 'Figtree', provider: 'google', weights: [400, 500, 600, 700] },
     ],
   },
 

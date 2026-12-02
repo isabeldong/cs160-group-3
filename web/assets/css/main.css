@@ -1,19 +1,13 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
-/* Cotham Sans by Sébastien Sanfilippo (SIL OFL 1.1, see /fonts/cotham/OFL.txt). One weight;
-   characters it lacks (e.g. straight quotes, #, %) fall back to the system font. */
-@font-face {
-  font-family: 'Cotham Sans';
-  src: url('/fonts/cotham/CothamSans.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
 @theme {
-  --font-sans: 'Cotham Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Libre Baskerville', ui-serif, Georgia, serif;
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Newsreader', ui-serif, Georgia, serif;
+
+  /* 2px lines everywhere: borders, dividers, and Nuxt UI's outlined controls (rings). */
+  --default-border-width: 2px;
+  --default-ring-width: 2px;
 
   /* The brown palette from the Electric Time project. */
   --color-brown-50: #FAF2EF;
@@ -33,7 +27,7 @@
 }
 
 :root {
-  --ui-radius: 0.625rem;
+  --ui-radius: 0.375rem;
   --ui-primary: var(--color-brown-700);
   --ui-bg: var(--color-brown-50);
   --ui-bg-muted: #F5EAE6;
@@ -47,21 +41,21 @@
   --ui-text-toned: var(--color-brown-700);
   --ui-text: var(--color-brown-900);
   --ui-text-highlighted: var(--color-brown-950);
+  --ui-text-inverted: #fff;
   --card: #fff;
 }
 
 html { -webkit-tap-highlight-color: transparent; }
 
 /* Titles in Libre Baskerville. */
-h1, h2, h3, .font-serif { font-family: var(--font-serif); letter-spacing: -0.01em; }
-h1 { font-weight: 700; }
+h1, h2, h3, .font-serif { font-family: var(--font-serif); letter-spacing: -0.005em; }
+h1 { font-weight: 600; }
 
 /* A white panel on the warm page. */
 @utility panel {
   background-color: var(--card);
-  border: 1px solid var(--ui-border);
-  border-radius: calc(var(--ui-radius) * 1.6);
-  box-shadow: 0 1px 2px rgb(56 29 16 / 0.04);
+  border: 2px solid var(--ui-border);
+  border-radius: calc(var(--ui-radius) * 1.5);
 }
 
 /* Small section label above a group of rows. */

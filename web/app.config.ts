@@ -8,9 +8,7 @@ export default defineAppConfig({
       error: 'red',
       info: 'sky',
     },
-    button: { slots: { base: 'font-medium rounded-full' } },
-    badge: { slots: { base: 'rounded-full' } },
-    card: { slots: { root: 'rounded-2xl', body: 'p-4 sm:p-4', header: 'p-4 sm:px-4', footer: 'p-4 sm:px-4' } },
-    modal: { slots: { content: 'rounded-2xl', title: 'font-serif text-lg' } },
+    button: { slots: { base: 'font-medium' } },
+    modal: { slots: { content: 'rounded-lg ring-2', title: 'font-serif text-xl font-semibold' } },
   },
 })

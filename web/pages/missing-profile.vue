@@ -12,8 +12,7 @@ async function retry() {
 <template>
   <div class="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-4 p-6">
     <div class="flex flex-col gap-1">
-      <h1 class="text-xl font-semibold text-highlighted">We couldn't load your profile</h1>
-      <p class="text-sm text-muted">You're signed in, but there's no volunteer or coordinator profile for this account yet. Try again, or ask your coordinator to check your account.</p>
+      <h1 class="text-2xl text-highlighted">No profile for this account</h1>
     </div>
     <BigButton :loading="busy" @click="retry">Try again</BigButton>
     <UButton label="Sign out" color="neutral" variant="ghost" class="justify-center" @click="store.signOut()" />

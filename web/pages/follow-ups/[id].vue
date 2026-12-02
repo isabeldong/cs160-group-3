@@ -38,8 +38,8 @@ const editing = ref(false)
       <p v-if="report.resolution">{{ report.resolution }}</p>
     </AppCard>
     <AppCard v-else>
-      <p class="font-semibold">How was it resolved?</p>
-      <UTextarea v-model="resolution" :rows="3" placeholder="e.g. Reached her daughter — Bernice was at a doctor's appointment." autoresize class="w-full" />
+      <p class="font-semibold">Resolution</p>
+      <UTextarea v-model="resolution" :rows="3" placeholder="What happened?" autoresize class="w-full" />
       <BigButton icon="i-lucide-check" :disabled="!resolution.trim()" @click="store.resolve(report.id, resolution.trim())">Mark resolved</BigButton>
     </AppCard>
 

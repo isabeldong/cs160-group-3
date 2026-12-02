@@ -17,12 +17,10 @@ function save() {
       <label class="flex flex-col gap-1.5">
         <span class="eyebrow px-1">Dietary</span>
         <UTextarea v-model="dietary" :rows="3" placeholder="One per line" autoresize class="w-full" />
-        <span class="px-1 text-xs text-muted">e.g. Low sodium, No shellfish</span>
       </label>
       <label class="flex flex-col gap-1.5">
         <span class="eyebrow px-1">Accessibility</span>
         <UTextarea v-model="accessibility" :rows="3" placeholder="One per line" autoresize class="w-full" />
-        <span class="px-1 text-xs text-muted">Only what a volunteer needs to complete the delivery — not medical history.</span>
       </label>
     </div>
   </Sheet>

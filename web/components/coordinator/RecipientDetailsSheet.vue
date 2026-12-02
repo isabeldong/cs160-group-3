@@ -23,16 +23,13 @@ function save() {
 <template>
   <Sheet :title="`${displayName(recipient)}: details`" action-label="Save" :action-disabled="!valid" @close="emit('close')" @action="save">
     <div class="flex flex-col gap-4">
-      <UFormField label="Street address" help="Moving to a new street address changes the map pin, so it isn't editable here yet.">
-        <UInput :model-value="recipient.address" disabled class="w-full" />
-      </UFormField>
       <UFormField label="Apartment / unit" hint="Optional">
         <UInput v-model="unit" placeholder="e.g. Apt 3" class="w-full" />
       </UFormField>
       <UFormField label="Phone">
         <UInput v-model="phone" type="tel" class="w-full" />
       </UFormField>
-      <UFormField label="Emergency contact" help="Who to call and how they're related, e.g. Daughter · (510) 555-0100">
+      <UFormField label="Emergency contact" hint="Name / relation · phone">
         <UInput v-model="emergencyContact" class="w-full" />
       </UFormField>
       <div class="grid grid-cols-[1fr_auto] gap-3">
@@ -43,7 +40,6 @@ function save() {
           <UInputNumber v-model="mealCount" :min="1" :max="10" class="w-28" />
         </UFormField>
       </div>
-      <p class="text-xs text-muted">Volunteers on {{ store.routesContaining(recipient.id).map(routeName).join(', ') || 'this route' }} see the change the next time they open the stop.</p>
     </div>
   </Sheet>
 </template>

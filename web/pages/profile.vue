@@ -65,7 +65,6 @@ function reset() {
           <UIcon name="i-lucide-log-out" class="size-5" />Sign out
         </button>
       </div>
-      <p class="px-1 text-xs text-muted">{{ Program.name }} · Synced with Supabase. Demo recipients and contact details are fictional.</p>
     </section>
 
     <ConfirmSheet v-if="confirmReset" title="Reset all demo data?" confirm-label="Reset for everyone" destructive

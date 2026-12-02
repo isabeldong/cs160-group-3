@@ -66,7 +66,7 @@ const noAnswerMissing = computed(() => !!recipient.value && instructionState(rec
       <TagList v-if="recipient.accessibilityNotes.length" :items="recipient.accessibilityNotes" icon="i-lucide-accessibility" tone="pending" />
     </AppCard>
 
-    <BigButton kind="secondary" icon="i-lucide-square-pen" @click="showSuggest = true">Something's changed? Suggest an update</BigButton>
+    <BigButton kind="secondary" icon="i-lucide-square-pen" @click="showSuggest = true">Suggest an update</BigButton>
 
     <NoteHistory :recipient="recipient" />
 

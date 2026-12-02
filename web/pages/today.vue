@@ -52,7 +52,7 @@ const coordinatorName = computed(() => store.coordinator ? firstName(store.coord
           <UIcon name="i-lucide-users" class="mt-0.5 size-5 shrink-0 text-warning" />
           <div>
             <p class="font-semibold">Check in at pickup</p>
-            <p class="text-sm text-muted">Walk through today's route with {{ coordinatorName }} at the {{ Program.pickupSite }}. Ask about any stop that's unclear before you head out.</p>
+            <p class="text-sm text-muted">{{ Program.pickupSite }} · {{ Program.pickupTime }}</p>
           </div>
         </div>
         <BigButton icon="i-lucide-circle-check" @click="store.checkIn(shift.id)">I've checked in</BigButton>
@@ -75,15 +75,14 @@ const coordinatorName = computed(() => store.coordinator ? firstName(store.coord
       </AppCard>
 
       <AppCard v-if="shift.completedAt">
-        <p class="flex items-center gap-2 font-semibold text-success"><UIcon name="i-lucide-heart" class="size-5 fill-current" />Route finished — thank you!</p>
-        <p class="text-muted">Your notes went to {{ store.coordinator ? firstName(store.coordinator.name) : 'the coordinator' }}.</p>
+        <p class="flex items-center gap-2 font-semibold text-success"><UIcon name="i-lucide-heart" class="size-5 fill-current" />Route finished</p>
       </AppCard>
       <BigButton v-else-if="attempted === stops.length" icon="i-lucide-flag" @click="showFeedback = true">Finish route</BigButton>
       <ShiftFeedbackSheet v-if="showFeedback" :shift-id="shift.id" @close="showFeedback = false" />
     </template>
 
     <template v-else>
-      <EmptyState icon="i-lucide-sun" title="No route today" description="Enjoy your day! Your next shift is below." />
+      <EmptyState icon="i-lucide-sun" title="No route today" />
       <AppCard v-if="nextShift && store.route(nextShift.routeID)">
         <p class="eyebrow">Next shift</p>
         <p class="font-serif text-xl font-bold">{{ routeTitle(store.route(nextShift.routeID)!) }}</p>

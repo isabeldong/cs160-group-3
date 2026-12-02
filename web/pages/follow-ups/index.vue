@@ -25,7 +25,6 @@ function reviewSummary(r: Recipient) {
           <UIcon name="i-lucide-chevron-right" class="size-5 shrink-0 text-dimmed" />
         </NuxtLink>
       </div>
-      <p class="px-1 text-xs text-muted">Volunteers see conflicting notes side by side until you confirm one.</p>
     </section>
 
     <section class="flex flex-col gap-2">

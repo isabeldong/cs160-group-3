@@ -14,6 +14,6 @@ const state = computed(() => instructionState(props.recipient, props.kind))
       <ProvenanceLine :note="state.note" />
     </template>
     <ConflictView v-else-if="state.type === 'conflict'" :notes="state.notes" :large="large" />
-    <p v-else class="text-sm text-muted">No instruction on file. Ask the coordinator if you're unsure.</p>
+    <p v-else class="text-sm text-muted">None on file</p>
   </div>
 </template>
