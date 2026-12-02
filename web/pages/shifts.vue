@@ -30,7 +30,7 @@ useHead({ title: 'Shifts' })
     </PageHeader>
 
     <section class="flex flex-col gap-1.5">
-      <h2 class="eyebrow px-1">Your shifts</h2>
+      <h2 class="eyebrow px-1 flex items-center gap-1.5"><UIcon name="i-lucide-calendar-check" class="size-3.5" />Your shifts</h2>
       <div class="divide-y divide-default overflow-hidden panel">
         <p v-if="!mine.length" class="px-4 py-3 text-muted">No upcoming shifts</p>
         <button v-for="shift in mine" :key="shift.id" type="button" class="flex w-full px-4 py-3 tappable" @click="selected = shift.id">
@@ -40,18 +40,18 @@ useHead({ title: 'Shifts' })
     </section>
 
     <section v-if="pending.length" class="flex flex-col gap-1.5">
-      <h2 class="eyebrow px-1">Waiting for coordinator</h2>
+      <h2 class="eyebrow px-1 flex items-center gap-1.5"><UIcon name="i-lucide-hourglass" class="size-3.5" />Waiting for coordinator</h2>
       <div class="divide-y divide-default overflow-hidden panel">
         <div v-for="shift in pending" :key="shift.id" class="flex flex-wrap items-center gap-2 px-4 py-3">
           <ShiftRow :shift="shift" />
           <Pill text="Pending" icon="i-lucide-hourglass" tone="pending" />
-          <UButton label="Withdraw" color="error" variant="ghost" size="sm" @click="store.withdrawClaim(shift.id)" />
+          <UButton label="Withdraw" icon="i-lucide-undo-2" color="error" variant="ghost" size="sm" @click="store.withdrawClaim(shift.id)" />
         </div>
       </div>
     </section>
 
     <section class="flex flex-col gap-1.5">
-      <h2 class="eyebrow px-1">Open shifts</h2>
+      <h2 class="eyebrow px-1 flex items-center gap-1.5"><UIcon name="i-lucide-calendar-plus" class="size-3.5" />Open shifts</h2>
       <div class="divide-y divide-default overflow-hidden panel">
         <p v-if="!open.length" class="px-4 py-3 text-muted">None right now</p>
         <div v-for="shift in open" :key="shift.id" class="flex flex-col gap-2.5 px-4 py-3">
@@ -59,7 +59,7 @@ useHead({ title: 'Shifts' })
           <p v-if="shift.swapRequest && store.person(shift.volunteerID)" class="text-xs text-muted">“{{ shift.swapRequest.reason }}” — {{ shortName(store.person(shift.volunteerID)!.name) }}</p>
           <div class="flex items-center">
             <span v-if="isAvailableOn(me, shift.date)" class="flex items-center gap-1 text-xs text-success"><UIcon name="i-lucide-circle-check" class="size-3.5" />You're usually free {{ weekdayLong(shift.date) }}s</span>
-            <UButton label="Pick up" class="ml-auto" @click="pickUp = shift" />
+            <UButton label="Pick up" icon="i-lucide-hand" class="ml-auto" @click="pickUp = shift" />
           </div>
         </div>
       </div>

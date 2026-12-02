@@ -61,7 +61,7 @@ useHead(() => ({ title: route.value && shift.value ? `${routeName(route.value)} 
 
     <section class="flex flex-col gap-2">
       <div class="flex items-baseline justify-between">
-        <h2 class="text-sm font-semibold text-highlighted">Stops in order</h2>
+        <h2 class="flex items-center gap-1.5 text-sm font-semibold text-highlighted"><UIcon name="i-lucide-map-pin" class="size-4 text-muted" />Stops in order</h2>
         <span class="text-sm text-muted">{{ store.deliveredCount(shift.id) }} of {{ stops.length }} delivered</span>
       </div>
       <div class="panel divide-y divide-default">
@@ -82,7 +82,7 @@ useHead(() => ({ title: route.value && shift.value ? `${routeName(route.value)} 
     </section>
 
     <section v-if="shift.feedback" class="flex flex-col gap-2">
-      <h2 class="text-sm font-semibold text-highlighted">Volunteer feedback</h2>
+      <h2 class="flex items-center gap-1.5 text-sm font-semibold text-highlighted"><UIcon name="i-lucide-message-square-text" class="size-4 text-muted" />Volunteer feedback</h2>
       <AppCard>
         <p class="flex items-center gap-2 font-medium"><UIcon :name="ratingInfo[shift.feedback.rating].icon" class="size-5 text-primary" />{{ ratingInfo[shift.feedback.rating].title }}</p>
         <p v-if="shift.feedback.comment" class="text-sm">{{ shift.feedback.comment }}</p>

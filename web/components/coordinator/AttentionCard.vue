@@ -35,8 +35,8 @@ const availableThatDay = (p: Person) => isAvailableOn(p, props.shift.date)
     </div>
 
     <div v-if="cov === 'awaitingApproval'" class="flex gap-2.5">
-      <BigButton kind="secondary" @click="store.declineClaim(shift.id)">Decline</BigButton>
-      <BigButton @click="store.approveClaim(shift.id)">Confirm</BigButton>
+      <BigButton kind="secondary" icon="i-lucide-x" @click="store.declineClaim(shift.id)">Decline</BigButton>
+      <BigButton icon="i-lucide-check" @click="store.approveClaim(shift.id)">Confirm</BigButton>
     </div>
     <BigButton v-else-if="cov === 'swapRequested'" kind="secondary" icon="i-lucide-user-plus" @click="emit('assign')">Find a replacement</BigButton>
     <template v-else-if="cov === 'open'">

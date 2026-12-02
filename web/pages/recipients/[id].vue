@@ -46,7 +46,7 @@ useHead(() => ({ title: r.value ? displayName(r.value) : 'Recipient' }))
     <InstructionAdminCard v-for="kind in INSTRUCTION_KINDS" :key="kind" :recipient="r" :kind="kind" :coordinator-name="coordinatorName" @edit="editor = { kind }" />
 
     <AppCard>
-      <div class="flex items-center"><p class="flex-1 font-semibold">Needs &amp; preferences</p><UButton label="Edit" color="neutral" variant="ghost" size="sm" @click="editingDetails = true" /></div>
+      <div class="flex items-center"><p class="flex-1 font-semibold">Needs &amp; preferences</p><UButton label="Edit" icon="i-lucide-pencil" color="neutral" variant="ghost" size="sm" @click="editingDetails = true" /></div>
       <p v-if="!r.dietaryNotes.length && !r.accessibilityNotes.length" class="text-muted">None recorded</p>
       <TagList v-if="r.dietaryNotes.length" :items="r.dietaryNotes" icon="i-lucide-utensils" tone="pending" />
       <TagList v-if="r.accessibilityNotes.length" :items="r.accessibilityNotes" icon="i-lucide-accessibility" tone="pending" />

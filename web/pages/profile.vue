@@ -28,7 +28,7 @@ useHead({ title: 'Profile' })
 
     <template v-if="user.role === 'volunteer'">
       <section class="flex flex-col gap-1.5">
-        <h2 class="eyebrow px-1">Your availability</h2>
+        <h2 class="eyebrow px-1 flex items-center gap-1.5"><UIcon name="i-lucide-calendar-clock" class="size-3.5" />Your availability</h2>
         <div class="divide-y divide-default overflow-hidden panel">
           <p class="px-4 py-3">{{ available.length ? available.join(', ') : 'Not set' }}</p>
           <p v-if="user.availabilityNote" class="px-4 py-3 text-muted">{{ user.availabilityNote }}</p>
@@ -37,7 +37,7 @@ useHead({ title: 'Profile' })
       </section>
 
       <section v-if="store.coordinator" class="flex flex-col gap-1.5">
-        <h2 class="eyebrow px-1">Your coordinator</h2>
+        <h2 class="eyebrow px-1 flex items-center gap-1.5"><UIcon name="i-lucide-user-round" class="size-3.5" />Your coordinator</h2>
         <AppCard>
           <div class="flex items-center gap-3">
             <Avatar :initials="initials(store.coordinator.name)" tone="attention" />
@@ -49,7 +49,7 @@ useHead({ title: 'Profile' })
     </template>
 
     <section class="flex flex-col gap-1.5">
-      <h2 class="eyebrow px-1">Program guidelines</h2>
+      <h2 class="eyebrow px-1 flex items-center gap-1.5"><UIcon name="i-lucide-book-open" class="size-3.5" />Program guidelines</h2>
       <div class="divide-y divide-default overflow-hidden panel">
         <p v-for="g in guidelines" :key="g.text" class="flex items-start gap-3 px-4 py-3 text-sm">
           <UIcon :name="g.icon" class="mt-0.5 size-5 shrink-0 text-primary" />{{ g.text }}

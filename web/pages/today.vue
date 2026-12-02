@@ -85,7 +85,7 @@ useHead({ title: 'Today' })
     <template v-else>
       <EmptyState icon="i-lucide-sun" title="No route today" />
       <AppCard v-if="nextShift && store.route(nextShift.routeID)">
-        <p class="eyebrow">Next shift</p>
+        <p class="eyebrow flex items-center gap-1.5"><UIcon name="i-lucide-calendar-arrow-up" class="size-3.5" />Next shift</p>
         <p class="font-serif text-xl font-bold">{{ routeTitle(store.route(nextShift.routeID)!) }}</p>
         <p class="text-muted">{{ longDay(nextShift.date) }} · Pickup {{ Program.pickupTime }}</p>
       </AppCard>

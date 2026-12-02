@@ -40,7 +40,7 @@ function cancelSwap() {
             <UIcon name="i-lucide-hourglass" class="mt-0.5 size-4 shrink-0" />{{ shortName(store.person(shift.claimantID)!.name) }} offered to cover — waiting for {{ coordinatorFirst }} to confirm.
           </p>
           <p v-else class="flex items-start gap-2 text-muted"><UIcon name="i-lucide-info" class="mt-0.5 size-4 shrink-0" />Posted to open shifts</p>
-          <BigButton kind="danger" @click="cancelSwap">Cancel swap request</BigButton>
+          <BigButton kind="danger" icon="i-lucide-x" @click="cancelSwap">Cancel swap request</BigButton>
         </AppCard>
       </section>
 
@@ -53,7 +53,7 @@ function cancelSwap() {
             <span>Day</span><UInput v-model="alternative" type="date" :min="toDateInput(new Date())" class="w-full" />
           </label>
         </AppCard>
-        <BigButton class="mt-2" @click="requestSwap">Request swap</BigButton>
+        <BigButton class="mt-2" icon="i-lucide-arrow-left-right" @click="requestSwap">Request swap</BigButton>
       </section>
 
       <AppCard v-else>

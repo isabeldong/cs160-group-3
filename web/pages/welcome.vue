@@ -24,8 +24,8 @@ async function demo(email: string) {
     </div>
 
     <div class="flex flex-col gap-2.5">
-      <BigButton to="/sign-in">Sign in</BigButton>
-      <BigButton to="/sign-up" kind="secondary">Create account</BigButton>
+      <BigButton to="/sign-in" icon="i-lucide-log-in">Sign in</BigButton>
+      <BigButton to="/sign-up" kind="secondary" icon="i-lucide-user-plus">Create account</BigButton>
     </div>
 
     <div class="flex flex-col gap-2 border-t-2 border-default pt-5">

@@ -68,6 +68,6 @@ function save() {
 
       <p class="flex items-center gap-1.5 text-xs text-muted"><UIcon name="i-lucide-clock" class="size-4" />{{ timeOf(now) }}</p>
     </div>
-    <template #footer><BigButton :disabled="!outcome" @click="save">Save</BigButton></template>
+    <template #footer><BigButton :disabled="!outcome" icon="i-lucide-check" @click="save">Save</BigButton></template>
   </Sheet>
 </template>

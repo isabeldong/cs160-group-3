@@ -24,6 +24,6 @@ function finish() {
         <UTextarea v-model="comment" :rows="3" placeholder="Optional" autoresize class="w-full" />
       </label>
     </div>
-    <template #footer><BigButton @click="finish">Finish route</BigButton></template>
+    <template #footer><BigButton icon="i-lucide-flag" @click="finish">Finish route</BigButton></template>
   </Sheet>
 </template>

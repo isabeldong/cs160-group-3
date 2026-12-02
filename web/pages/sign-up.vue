@@ -65,7 +65,7 @@ async function next() {
       <UIcon name="i-lucide-mail-check" class="size-8 text-primary" />
       <h1 class="text-3xl text-highlighted">Check your email</h1>
       <p class="text-muted">Confirmation link sent to <span class="font-medium text-highlighted">{{ confirmationSentTo }}</span>.</p>
-      <BigButton to="/sign-in" kind="secondary" class="mt-4">Sign in</BigButton>
+      <BigButton to="/sign-in" kind="secondary" icon="i-lucide-log-in" class="mt-4">Sign in</BigButton>
     </div>
 
     <template v-else>
@@ -104,7 +104,7 @@ async function next() {
 
         <div class="sticky bottom-0 mt-auto flex flex-col gap-3 bg-default pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
           <UAlert v-if="error" :title="error" color="error" variant="subtle" icon="i-lucide-circle-alert" />
-          <BigButton type="submit" :loading="submitting" :disabled="!canContinue">{{ isLast ? 'Create account' : 'Continue' }}</BigButton>
+          <BigButton type="submit" :icon="isLast ? 'i-lucide-user-plus' : 'i-lucide-arrow-right'" :loading="submitting" :disabled="!canContinue">{{ isLast ? 'Create account' : 'Continue' }}</BigButton>
         </div>
       </form>
     </template>

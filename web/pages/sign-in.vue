@@ -33,7 +33,7 @@ async function signIn() {
         <UInput v-model="password" type="password" autocomplete="current-password" size="xl" class="w-full" />
       </UFormField>
       <UAlert v-if="error" :title="error" color="error" variant="subtle" icon="i-lucide-circle-alert" />
-      <BigButton type="submit" :loading="busy" :disabled="!email || !password" class="mt-2">Sign in</BigButton>
+      <BigButton type="submit" icon="i-lucide-log-in" :loading="busy" :disabled="!email || !password" class="mt-2">Sign in</BigButton>
       <UButton to="/sign-up" label="Create account" color="neutral" variant="link" class="self-center" />
     </form>
     <dl class="mt-auto grid grid-cols-[auto_1fr] gap-x-3 border-t-2 border-default py-5 font-mono text-xs text-muted">

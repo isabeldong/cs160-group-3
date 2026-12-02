@@ -75,7 +75,7 @@ onBeforeUnmount(() => map?.remove())
           <UIcon name="i-lucide-triangle-alert" class="size-4" />Notes disagree — open the stop to check
         </p>
         <p v-else-if="headline(selected.stop)" class="line-clamp-2 text-sm">{{ headline(selected.stop) }}</p>
-        <BigButton :to="`/stop/${shiftId}/${selected.stop.id}`">Open stop</BigButton>
+        <BigButton :to="`/stop/${shiftId}/${selected.stop.id}`" icon="i-lucide-arrow-right">Open stop</BigButton>
       </div>
       <p v-else class="panel px-3 py-1.5 text-xs shadow-sm">Tap a stop to see its instructions</p>
     </div>

@@ -20,7 +20,7 @@ useHead({ title: 'Coverage' })
     <PageHeader title="Coverage" />
     <Segmented v-model="horizon" label="Range" :options="[{ value: 7, label: 'Next 7 days' }, { value: 14, label: 'Next 14 days' }]" />
 
-    <SectionTitle title="Needs attention" :trailing="attention.length ? String(attention.length) : null" />
+    <SectionTitle title="Needs attention" icon="i-lucide-bell-ring" :trailing="attention.length ? String(attention.length) : null" />
     <AppCard v-if="!attention.length">
       <p class="flex items-center gap-2 font-semibold text-success"><UIcon name="i-lucide-circle-check" class="size-5" />Every route is covered.</p>
     </AppCard>
@@ -28,7 +28,7 @@ useHead({ title: 'Coverage' })
       <AttentionCard v-for="shift in attention" :key="shift.id" :shift="shift" @assign="assigning = shift.id" />
     </div>
 
-    <SectionTitle title="Schedule" />
+    <SectionTitle title="Schedule" icon="i-lucide-calendar-days" />
     <div class="grid gap-3 lg:grid-cols-2">
       <AppCard v-for="d in days" :key="d.getTime()" tight>
         <p class="text-sm font-semibold">{{ dayLabel(d) }}</p>

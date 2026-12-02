@@ -29,7 +29,7 @@ useHead({ title: 'Overview' })
 
     <template v-else>
       <section class="flex flex-col gap-2">
-        <h2 class="text-sm font-semibold text-highlighted">Needs you now</h2>
+        <SectionTitle title="Needs you now" icon="i-lucide-bell-ring" class="pt-0" />
         <div class="panel divide-y divide-default">
           <p v-if="!problemsToday.length && !soonUncovered.length" class="flex items-center gap-2 px-4 py-3 text-sm text-muted">
             <UIcon name="i-lucide-circle-check" class="size-4 text-success" />Nothing needs attention
@@ -45,7 +45,7 @@ useHead({ title: 'Overview' })
             <div class="flex gap-2">
               <UButton v-if="phoneLink(store.person(r.volunteerID)?.phone)" :to="phoneLink(store.person(r.volunteerID)?.phone)!" icon="i-lucide-phone"
                 :label="`Call ${firstName(store.person(r.volunteerID)!.name)}`" color="neutral" variant="outline" size="sm" />
-              <UButton :to="`/follow-ups/${r.id}`" label="Open" color="neutral" variant="outline" size="sm" />
+              <UButton :to="`/follow-ups/${r.id}`" label="Open" trailing-icon="i-lucide-arrow-right" color="neutral" variant="outline" size="sm" />
             </div>
           </div>
 
@@ -57,7 +57,7 @@ useHead({ title: 'Overview' })
                 {{ coverageInfo[coverage(s)].title }}<template v-if="coverage(s) === 'awaitingApproval' && store.person(s.claimantID)"> · {{ store.person(s.claimantID)!.name }} offered to cover</template>
               </p>
             </div>
-            <UButton v-if="coverage(s) === 'awaitingApproval'" label="Review" to="/coverage" color="neutral" variant="outline" size="sm" />
+            <UButton v-if="coverage(s) === 'awaitingApproval'" label="Review" icon="i-lucide-list-checks" to="/coverage" color="neutral" variant="outline" size="sm" />
             <UButton v-else :label="s.date < tomorrow ? 'Find someone now' : 'Find someone'" icon="i-lucide-user-plus" size="sm" @click="assigning = s.id" />
           </div>
         </div>
@@ -65,20 +65,20 @@ useHead({ title: 'Overview' })
 
       <p class="flex items-baseline gap-2 px-1 pt-2">
         <span class="font-serif text-3xl font-semibold tabular-nums text-highlighted">{{ checkedIn }}/{{ today.length }}</span>
-        <span class="text-sm text-muted">checked in today</span>
+        <span class="flex items-center gap-1.5 text-sm text-muted"><UIcon name="i-lucide-user-check" class="size-4" />checked in today</span>
       </p>
       <div class="grid gap-2 sm:grid-cols-3 sm:gap-3">
-        <StatTile :value="String(store.shiftsNeedingAttention().length)" label="Uncovered shifts" tone="danger" to="/coverage" />
-        <StatTile :value="String(store.openIssues.length)" label="Open problems" tone="danger" to="/follow-ups" />
-        <StatTile :value="String(store.recipientsNeedingReview.length)" label="Changes to confirm" tone="attention" to="/follow-ups" />
+        <StatTile :value="String(store.shiftsNeedingAttention().length)" label="Uncovered shifts" icon="i-lucide-calendar-x" tone="danger" to="/coverage" />
+        <StatTile :value="String(store.openIssues.length)" label="Open problems" icon="i-lucide-circle-alert" tone="danger" to="/follow-ups" />
+        <StatTile :value="String(store.recipientsNeedingReview.length)" label="Changes to confirm" icon="i-lucide-file-pen-line" tone="attention" to="/follow-ups" />
       </div>
 
-      <SectionTitle title="Today's routes" :trailing="`${today.length} route${today.length === 1 ? '' : 's'}`" />
+      <SectionTitle title="Today's routes" icon="i-lucide-route" :trailing="`${today.length} route${today.length === 1 ? '' : 's'}`" />
       <TodayRouteCard v-for="shift in today" :key="shift.id" :shift="shift" />
       <p v-if="!today.length" class="text-sm text-muted">No routes scheduled today.</p>
 
       <template v-if="store.recentFeedback.length">
-        <SectionTitle title="Route feedback" />
+        <SectionTitle title="Route feedback" icon="i-lucide-message-square-text" />
         <FeedbackCard v-for="shift in store.recentFeedback.slice(0, 3)" :key="shift.id" :shift="shift" />
       </template>
     </template>

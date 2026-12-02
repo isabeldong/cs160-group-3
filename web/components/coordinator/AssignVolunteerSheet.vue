@@ -52,11 +52,11 @@ function assign(p: Person | null) {
             </div>
             <UButton v-if="phoneLink(p.phone)" :to="phoneLink(p.phone)!" icon="i-lucide-phone" :aria-label="`Call ${p.name}`" color="neutral" variant="ghost" />
             <UBadge v-if="shift.volunteerID === p.id" label="Assigned" color="success" variant="subtle" class="ring-0" />
-            <UButton v-else :label="shift.claimantID === p.id ? 'Approve offer' : 'Assign'" size="sm" :variant="shift.claimantID === p.id ? 'solid' : 'outline'" @click="assign(p)" />
+            <UButton v-else :label="shift.claimantID === p.id ? 'Approve offer' : 'Assign'" :icon="shift.claimantID === p.id ? 'i-lucide-check' : 'i-lucide-user-plus'" size="sm" :variant="shift.claimantID === p.id ? 'solid' : 'outline'" @click="assign(p)" />
           </div>
         </div>
       </section>
-      <UButton v-if="shift.volunteerID" label="Remove volunteer and mark the route open" color="error" variant="ghost" class="self-start" @click="assign(null)" />
+      <UButton v-if="shift.volunteerID" label="Remove volunteer and mark the route open" icon="i-lucide-user-minus" color="error" variant="ghost" class="self-start" @click="assign(null)" />
     </div>
   </Sheet>
 </template>
