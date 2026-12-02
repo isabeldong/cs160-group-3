@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'bare', public: true })
-useHead({ title: 'Meals on Wheels Helper' })
+useHead({ title: null })
 
 const store = useStore()
 const signingInAs = ref<string | null>(null)

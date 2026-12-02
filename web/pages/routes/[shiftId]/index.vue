@@ -16,6 +16,7 @@ const bags = computed(() => {
   return [...totals.entries()].map(([type, n]) => `${n} ${type.toLowerCase()}`).join(' · ')
 })
 const report = (id: string) => (shift.value ? store.latestReport(shift.value.id, id) : null)
+useHead(() => ({ title: route.value && shift.value ? `${routeName(route.value)} · ${monthDay(shift.value.date)}` : 'Route' }))
 </script>
 
 <template>
@@ -64,7 +65,7 @@ const report = (id: string) => (shift.value ? store.latestReport(shift.value.id,
         <span class="text-sm text-muted">{{ store.deliveredCount(shift.id) }} of {{ stops.length }} delivered</span>
       </div>
       <div class="panel divide-y divide-default">
-        <NuxtLink v-for="(stop, i) in stops" :key="stop.id" :to="`/recipients/${stop.id}`" class="flex items-start gap-3 px-4 py-3 hover:bg-elevated/50">
+        <NuxtLink v-for="(stop, i) in stops" :key="stop.id" :to="`/recipients/${stop.id}`" class="flex items-start gap-3 px-4 py-3 tappable">
           <StopNumber :number="i + 1" :report="report(stop.id)" :size="28" />
           <div class="min-w-0 flex-1">
             <p class="font-medium text-highlighted">{{ displayName(stop) }} <span class="font-normal text-muted">· {{ stop.mealType }} × {{ stop.mealCount }}</span></p>

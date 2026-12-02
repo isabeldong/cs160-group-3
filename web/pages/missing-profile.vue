@@ -8,6 +8,7 @@ async function retry() {
   busy.value = false
   if (store.currentUser) await navigateTo(homePath(), { replace: true })
 }
+useHead({ title: 'Profile not found' })
 </script>
 <template>
   <div class="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-4 p-6">

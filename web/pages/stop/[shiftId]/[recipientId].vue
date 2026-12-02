@@ -17,6 +17,7 @@ const reportMode = ref<'delivered' | 'problem' | null>(null)
 const showSuggest = ref(false)
 const hasCommunication = computed(() => !!recipient.value && instructionState(recipient.value, 'communication').type !== 'missing')
 const noAnswerMissing = computed(() => !!recipient.value && instructionState(recipient.value, 'noAnswer').type === 'missing')
+useHead(() => ({ title: recipient.value ? `Stop ${index.value + 1} · ${displayName(recipient.value)}` : 'Stop' }))
 </script>
 
 <template>
@@ -70,7 +71,7 @@ const noAnswerMissing = computed(() => !!recipient.value && instructionState(rec
 
     <NoteHistory :recipient="recipient" />
 
-    <NuxtLink v-if="next" :to="`/stop/${shift.id}/${next.id}`" replace class="panel flex items-center gap-3 p-3.5">
+    <NuxtLink v-if="next" :to="`/stop/${shift.id}/${next.id}`" replace class="panel tappable flex items-center gap-3 p-3.5">
       <StopNumber :number="index + 2" :report="store.latestReport(shift.id, next.id)" :size="30" />
       <span class="flex-1"><span class="block text-xs font-semibold text-muted">Next stop</span><span class="text-sm font-semibold">{{ displayName(next) }} · {{ next.address }}</span></span>
       <UIcon name="i-lucide-chevron-right" class="size-5 text-dimmed" />

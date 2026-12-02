@@ -7,6 +7,7 @@ const recipient = computed(() => store.recipient(report.value?.recipientID))
 const volunteer = computed(() => store.person(report.value?.volunteerID))
 const resolution = ref('')
 const editing = ref(false)
+useHead(() => ({ title: report.value ? `${recipient.value ? displayName(recipient.value) : 'Recipient'} · ${outcomeInfo[report.value.outcome].title}` : 'Follow-up' }))
 </script>
 <template>
   <div v-if="report && recipient" class="flex flex-col gap-4">
@@ -24,7 +25,7 @@ const editing = ref(false)
       </div>
     </AppCard>
 
-    <NuxtLink :to="`/recipients/${recipient.id}`" class="panel flex items-center gap-2 p-3.5">
+    <NuxtLink :to="`/recipients/${recipient.id}`" class="panel tappable flex items-center gap-2 p-3.5">
       <RecipientRow :recipient="recipient" /><UIcon name="i-lucide-chevron-right" class="size-5 text-dimmed" />
     </NuxtLink>
 

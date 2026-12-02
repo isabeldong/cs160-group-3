@@ -12,6 +12,7 @@ const days = computed(() => {
 })
 const dayLabel = (d: Date) => (['Today', 'Tomorrow'].includes(dayTitle(d)) ? `${dayTitle(d)} · ${monthDay(d)}` : longDay(d))
 const dots = { covered: 'bg-success', swapRequested: 'bg-warning', awaitingApproval: 'bg-info', open: 'bg-error' } as const
+useHead({ title: 'Coverage' })
 </script>
 
 <template>
@@ -31,7 +32,7 @@ const dots = { covered: 'bg-success', swapRequested: 'bg-warning', awaitingAppro
     <div class="grid gap-3 lg:grid-cols-2">
       <AppCard v-for="d in days" :key="d.getTime()" tight>
         <p class="text-sm font-semibold">{{ dayLabel(d) }}</p>
-        <button v-for="shift in store.shiftsOn(d)" :key="shift.id" type="button" class="flex items-center gap-2.5 text-left" @click="assigning = shift.id">
+        <button v-for="shift in store.shiftsOn(d)" :key="shift.id" type="button" class="tappable -mx-2 flex items-center gap-2.5 rounded-md px-2 py-0.5 text-left" @click="assigning = shift.id">
           <span :class="['size-2.5 shrink-0 rounded-full', dots[coverage(shift)]]" />
           <span class="w-16 shrink-0 text-sm font-semibold">{{ store.route(shift.routeID) ? routeName(store.route(shift.routeID)!) : '' }}</span>
           <span :class="['flex-1 truncate text-sm', shift.volunteerID ? '' : 'text-error']">{{ store.person(shift.volunteerID)?.name ?? 'Open' }}</span>

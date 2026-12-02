@@ -18,6 +18,7 @@ function confirmPickUp() {
   if (pickUp.value) store.claim(pickUp.value.id, me.value.id)
   pickUp.value = null
 }
+useHead({ title: 'Shifts' })
 </script>
 
 <template>
@@ -32,7 +33,7 @@ function confirmPickUp() {
       <h2 class="eyebrow px-1">Your shifts</h2>
       <div class="divide-y divide-default overflow-hidden panel">
         <p v-if="!mine.length" class="px-4 py-3 text-muted">No upcoming shifts</p>
-        <button v-for="shift in mine" :key="shift.id" type="button" class="flex w-full px-4 py-3 hover:bg-elevated/50" @click="selected = shift.id">
+        <button v-for="shift in mine" :key="shift.id" type="button" class="flex w-full px-4 py-3 tappable" @click="selected = shift.id">
           <ShiftRow :shift="shift" :show-coverage="coverage(shift) !== 'covered'" />
         </button>
       </div>

@@ -51,7 +51,7 @@ function assign(p: Person | null) {
               <span v-if="p.availabilityNote" class="text-xs text-muted">{{ p.availabilityNote }}</span>
             </div>
             <UButton v-if="phoneLink(p.phone)" :to="phoneLink(p.phone)!" icon="i-lucide-phone" :aria-label="`Call ${p.name}`" color="neutral" variant="ghost" />
-            <UBadge v-if="shift.volunteerID === p.id" label="Assigned" color="success" variant="subtle" />
+            <UBadge v-if="shift.volunteerID === p.id" label="Assigned" color="success" variant="subtle" class="ring-0" />
             <UButton v-else :label="shift.claimantID === p.id ? 'Approve offer' : 'Assign'" size="sm" :variant="shift.claimantID === p.id ? 'solid' : 'outline'" @click="assign(p)" />
           </div>
         </div>

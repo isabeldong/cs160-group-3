@@ -5,7 +5,7 @@ defineProps<{ number: number; recipient: Recipient; report: DeliveryReport | nul
 </script>
 <template>
   <NuxtLink :to="to"
-    :class="['panel flex items-start gap-3 p-3.5 transition-colors hover:border-accented', isNext ? 'border-l-4 border-l-primary' : '', report && isDelivered(report.outcome) ? 'opacity-70' : '']">
+    :class="['panel tappable flex items-start gap-3 p-3.5', isNext ? 'border-l-4 border-l-primary' : '', report && isDelivered(report.outcome) ? 'opacity-70' : '']">
     <StopNumber :number="number" :report="report" />
     <div class="flex min-w-0 flex-1 flex-col gap-1">
       <div class="flex items-center gap-2"><span class="font-semibold">{{ displayName(recipient) }}</span><Pill v-if="isNext" text="Next" tone="accent" /></div>

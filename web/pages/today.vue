@@ -17,6 +17,7 @@ const nextStopID = computed(() => stops.value.find((s) => !report(s.id))?.id ?? 
 const revisit = computed(() => stops.value.filter((s) => { const r = report(s.id); return r && !isDelivered(r.outcome) }))
 const nextShift = computed(() => store.upcomingShiftsFor(me.value.id)[0] ?? null)
 const coordinatorName = computed(() => store.coordinator ? firstName(store.coordinator.name) : 'your coordinator')
+useHead({ title: 'Today' })
 </script>
 
 <template>
@@ -68,7 +69,7 @@ const coordinatorName = computed(() => store.coordinator ? firstName(store.coord
 
       <AppCard v-if="revisit.length">
         <p class="flex items-center gap-2 font-semibold text-warning"><UIcon name="i-lucide-undo-2" class="size-5" />Come back to</p>
-        <NuxtLink v-for="stop in revisit" :key="stop.id" :to="`/stop/${shift.id}/${stop.id}`" class="flex items-center">
+        <NuxtLink v-for="stop in revisit" :key="stop.id" :to="`/stop/${shift.id}/${stop.id}`" class="tappable -mx-2 flex items-center rounded-md px-2">
           <span class="flex-1"><span class="block font-semibold">{{ displayName(stop) }}</span><span class="text-sm text-muted">{{ outcomeInfo[report(stop.id)!.outcome].title }}</span></span>
           <UIcon name="i-lucide-chevron-right" class="size-5 text-dimmed" />
         </NuxtLink>

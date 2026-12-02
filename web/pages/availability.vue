@@ -11,6 +11,7 @@ function save() {
   if (window.history.state?.back) router.back()
   else void navigateTo('/shifts')
 }
+useHead({ title: 'Availability' })
 </script>
 <template>
   <div class="flex flex-col gap-4">

@@ -10,7 +10,7 @@ const issues = computed(() => store.reportsForShift(props.shift.id).filter(isOpe
 const review = computed(() => (route.value ? store.stops(route.value).filter(needsReview).length : 0))
 </script>
 <template>
-  <NuxtLink v-if="route" :to="`/routes/${shift.id}`" class="panel flex flex-col gap-3 p-4 transition-colors hover:border-accented">
+  <NuxtLink v-if="route" :to="`/routes/${shift.id}`" class="panel tappable flex flex-col gap-3 p-4">
     <div class="flex items-start gap-3">
       <div class="flex flex-1 flex-col gap-1">
         <p class="font-semibold">{{ routeTitle(route) }}</p>

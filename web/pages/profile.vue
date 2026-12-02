@@ -8,6 +8,7 @@ function reset() {
   confirmReset.value = false
   void store.loadDemoData()
 }
+useHead({ title: 'Profile' })
 </script>
 
 <template>
@@ -31,7 +32,7 @@ function reset() {
         <div class="divide-y divide-default overflow-hidden panel">
           <p class="px-4 py-3">{{ available.length ? available.join(', ') : 'Not set' }}</p>
           <p v-if="user.availabilityNote" class="px-4 py-3 text-muted">{{ user.availabilityNote }}</p>
-          <NuxtLink to="/availability" class="flex items-center px-4 py-3 text-primary">Edit availability<UIcon name="i-lucide-chevron-right" class="ml-auto size-5 text-dimmed" /></NuxtLink>
+          <NuxtLink to="/availability" class="tappable flex items-center px-4 py-3 text-primary">Edit availability<UIcon name="i-lucide-chevron-right" class="ml-auto size-5 text-dimmed" /></NuxtLink>
         </div>
       </section>
 
@@ -58,10 +59,10 @@ function reset() {
 
     <section class="flex flex-col gap-1.5">
       <div class="divide-y divide-default overflow-hidden panel">
-        <button v-if="user.role === 'coordinator'" type="button" :disabled="store.isWorking" class="flex w-full items-center gap-3 px-4 py-3 text-left text-primary disabled:opacity-50" @click="confirmReset = true">
+        <button v-if="user.role === 'coordinator'" type="button" :disabled="store.isWorking" class="tappable flex w-full items-center gap-3 px-4 py-3 text-left text-primary disabled:opacity-50" @click="confirmReset = true">
           <UIcon name="i-lucide-rotate-ccw" class="size-5" />{{ store.isWorking ? 'Resetting…' : 'Reset demo data' }}
         </button>
-        <button type="button" class="flex w-full items-center gap-3 px-4 py-3 text-left text-error" @click="store.signOut()">
+        <button type="button" class="tappable flex w-full items-center gap-3 px-4 py-3 text-left text-error" @click="store.signOut()">
           <UIcon name="i-lucide-log-out" class="size-5" />Sign out
         </button>
       </div>

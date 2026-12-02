@@ -38,10 +38,10 @@ function isActive(tab: Tab) {
       <AppLogo class="mb-6 px-1.5" />
       <div class="flex flex-col gap-0.5">
         <NuxtLink v-for="tab in tabs" :key="tab.to" :to="tab.to"
-          :class="['flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors', isActive(tab) ? 'bg-brown-100 font-medium text-brown-900' : 'text-muted hover:bg-brown-100/60 hover:text-default']">
+          :class="['flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors', isActive(tab) ? 'bg-brown-100 font-medium text-brown-900' : 'text-muted hover:bg-brown-100/60 hover:text-default']">
           <UIcon :name="tab.icon" class="size-4" />
           <span class="flex-1">{{ tab.label }}</span>
-          <UBadge v-if="tab.badge" :label="String(tab.badge)" color="error" variant="subtle" size="sm" />
+          <span v-if="tab.badge" class="ml-auto text-xs tabular-nums text-muted">{{ tab.badge }}</span>
         </NuxtLink>
       </div>
       <SaveStatus v-if="store.isCoordinator" class="mt-auto px-2.5 pb-3" />

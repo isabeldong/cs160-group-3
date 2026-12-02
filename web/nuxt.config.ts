@@ -52,7 +52,8 @@ export default defineNuxtConfig({
         { name: 'apple-mobile-web-app-title', content: 'Meals Helper' },
       ],
       link: [
-        { rel: 'icon', type: 'image/png', href: '/icon-192.png' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/favicon.png' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         { rel: 'manifest', href: '/manifest.webmanifest' },
       ],

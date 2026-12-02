@@ -2,7 +2,7 @@
 import type { Role } from '~/utils/models'
 // Sign-up: role → details → availability (volunteers) → how a shift works.
 definePageMeta({ layout: 'bare', public: true })
-useHead({ title: 'Create an account · Meals Helper' })
+useHead({ title: 'Create account' })
 
 type Step = 'role' | 'details' | 'availability'
 const store = useStore()

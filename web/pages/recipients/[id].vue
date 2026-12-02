@@ -11,6 +11,7 @@ const editingDetails = ref(false)
 const editingInfo = ref(false)
 const reports = computed(() => store.reportsForRecipient(id).slice(0, 5))
 const coordinatorName = computed(() => store.currentUser?.name ?? 'Coordinator')
+useHead(() => ({ title: r.value ? displayName(r.value) : 'Recipient' }))
 </script>
 
 <template>

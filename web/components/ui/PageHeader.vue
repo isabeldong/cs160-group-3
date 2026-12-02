@@ -8,7 +8,6 @@ function goBack() {
     else void router.push(props.back)
   }
 }
-useHead(() => ({ title: props.title ? `${props.title} · Meals Helper` : 'Meals Helper' }))
 </script>
 <template>
   <header v-if="back" class="sticky top-0 z-20 -mx-4 flex min-h-12 items-center gap-2 border-b border-default bg-default/90 px-2 pt-[env(safe-area-inset-top)] backdrop-blur md:mx-0 md:border-0 md:px-0 md:pt-6">

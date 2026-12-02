@@ -13,6 +13,7 @@ const problemsToday = computed(() => store.openIssues.filter((r) => isToday(r.ti
 const soonUncovered = computed(() => store.upcomingShifts(2).filter((s) => coverage(s) !== 'covered'))
 const assigning = ref<string | null>(null)
 const route = (id: string) => store.route(id)
+useHead({ title: 'Overview' })
 </script>
 
 <template>

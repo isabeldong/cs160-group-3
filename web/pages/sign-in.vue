@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'bare', public: true })
-useHead({ title: 'Sign in · Meals Helper' })
+useHead({ title: 'Sign in' })
 
 const store = useStore()
 const email = ref('')

@@ -19,6 +19,7 @@ const filtered = computed(() => {
     .filter((r) => !q || displayName(r).toLowerCase().includes(q) || fullAddress(r).toLowerCase().includes(q))
     .sort((a, b) => (store.route(routeFilter.value) ? stopOrder(a.id) - stopOrder(b.id) : a.firstName.localeCompare(b.firstName)))
 })
+useHead({ title: 'Recipients' })
 </script>
 <template>
   <div class="flex flex-col gap-4">
@@ -29,7 +30,7 @@ const filtered = computed(() => {
     </div>
     <Segmented v-model="onlyReview" label="Filter" :options="[{ value: false, label: `All (${store.recipients.length})` }, { value: true, label: `Needs review (${store.recipientsNeedingReview.length})` }]" />
     <div v-if="filtered.length" class="divide-y divide-default overflow-hidden panel">
-      <NuxtLink v-for="r in filtered" :key="r.id" :to="`/recipients/${r.id}`" class="flex items-center gap-2 px-4 py-3 hover:bg-elevated/50">
+      <NuxtLink v-for="r in filtered" :key="r.id" :to="`/recipients/${r.id}`" class="flex items-center gap-2 px-4 py-3 tappable">
         <RecipientRow :recipient="r" /><UIcon name="i-lucide-chevron-right" class="size-5 shrink-0 text-dimmed" />
       </NuxtLink>
     </div>

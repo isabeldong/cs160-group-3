@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// Pages set a short title; the app name follows it in the tab.
+useHead({ titleTemplate: (title) => (title ? `${title} · Meals Helper` : 'Meals on Wheels Helper') })
 const store = useStore()
 const toast = useToast()
 // The router's route, not useRoute(): that one only updates once <NuxtPage> renders.
