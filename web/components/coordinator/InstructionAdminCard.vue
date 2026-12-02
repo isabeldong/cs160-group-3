@@ -12,7 +12,7 @@ const reviewNotes = computed(() => state.value.type === 'conflict' ? state.value
     <div class="flex items-center gap-2">
       <p class="flex flex-1 items-center gap-2 font-semibold"><UIcon :name="kindInfo[kind].icon" class="size-5" />{{ kindInfo[kind].title }}</p>
       <Pill v-if="stateNeedsReview(state)" text="Needs review" icon="i-lucide-triangle-alert" tone="attention" />
-      <UButton :label="state.type === 'missing' ? 'Add' : 'Edit'" :icon="state.type === 'missing' ? 'i-lucide-plus' : 'i-lucide-pencil'" color="neutral" variant="ghost" size="sm" @click="emit('edit')" />
+      <UButton :label="state.type === 'missing' ? 'Add' : 'Edit'" :icon="state.type === 'missing' ? 'i-lucide-plus' : 'i-lucide-pencil'" color="neutral" variant="outline" size="sm" @click="emit('edit')" />
     </div>
 
     <p v-if="state.type === 'missing'" class="text-sm text-muted">
@@ -29,7 +29,7 @@ const reviewNotes = computed(() => state.value.type === 'conflict' ? state.value
         <ProvenanceLine :note="note" />
         <div class="flex gap-2">
           <UButton icon="i-lucide-badge-check" label="Keep this one" color="success" size="sm" @click="store.confirm(note.id, recipient.id, coordinatorName)" />
-          <UButton v-if="note.status === 'pending'" label="Dismiss" icon="i-lucide-x" color="neutral" variant="ghost" size="sm" @click="store.dismiss(note.id, recipient.id)" />
+          <UButton v-if="note.status === 'pending'" label="Dismiss" icon="i-lucide-x" color="neutral" variant="outline" size="sm" @click="store.dismiss(note.id, recipient.id)" />
         </div>
       </div>
     </template>

@@ -18,10 +18,12 @@ export default defineAppConfig({
         // Dark brown: darker still on hover.
         // Resting fill sits between brown-700 and the brown-800 hover, so hovering is a small step.
         { color: 'primary', variant: 'solid', class: 'bg-[#5B3D2D] ring-2 ring-inset ring-brown-900 shadow-[0_2px_0_var(--color-brown-900)] hover:bg-brown-800 active:bg-brown-800' },
+        { color: 'success', variant: 'solid', class: 'bg-sage-600 text-white ring-2 ring-inset ring-sage-800 shadow-[0_2px_0_var(--color-sage-800)] hover:bg-sage-700 active:bg-sage-700' },
         // White.
         { variant: 'outline', class: 'bg-card ring-2 ring-inset ring-brown-200 shadow-[0_2px_0_var(--color-brown-200)] hover:bg-[var(--card-hover)] active:bg-[var(--card-hover)]' },
         // Light tints.
         { color: 'error', variant: 'soft', class: 'bg-clay-100 text-clay-700 ring-2 ring-inset ring-clay-200 shadow-[0_2px_0_var(--color-clay-200)] hover:bg-clay-50 active:bg-clay-50' },
+        { color: 'primary', variant: 'soft', class: 'bg-brown-100 text-brown-800 ring-2 ring-inset ring-brown-200 shadow-[0_2px_0_var(--color-brown-200)] hover:bg-brown-50 active:bg-brown-50' },
         { color: 'neutral', variant: 'soft', class: 'bg-brown-100 text-brown-700 ring-2 ring-inset ring-brown-200 shadow-[0_2px_0_var(--color-brown-200)] hover:bg-brown-50 active:bg-brown-50' },
       ],
     },
