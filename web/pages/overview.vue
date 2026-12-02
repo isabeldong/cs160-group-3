@@ -19,7 +19,7 @@ useHead({ title: 'Overview' })
 <template>
   <div class="flex flex-col gap-4">
     <PageHeader :title="greeting">
-      <template #trailing><span class="text-sm text-muted">{{ longDay(now) }}</span></template>
+      <template #trailing><span class="hidden text-sm text-muted sm:inline">{{ longDay(now) }}</span></template>
     </PageHeader>
 
     <AppCard v-if="!store.routes.length">
@@ -63,8 +63,11 @@ useHead({ title: 'Overview' })
         </div>
       </section>
 
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile :value="`${checkedIn}/${today.length}`" label="Checked in today" tone="accent" />
+      <p class="flex items-baseline gap-2 px-1 pt-2">
+        <span class="font-serif text-3xl font-semibold tabular-nums text-highlighted">{{ checkedIn }}/{{ today.length }}</span>
+        <span class="text-sm text-muted">checked in today</span>
+      </p>
+      <div class="grid gap-2 sm:grid-cols-3 sm:gap-3">
         <StatTile :value="String(store.shiftsNeedingAttention().length)" label="Shifts need coverage (7 days)" tone="danger" to="/coverage" />
         <StatTile :value="String(store.openIssues.length)" label="Open delivery problems" tone="danger" to="/follow-ups" />
         <StatTile :value="String(store.recipientsNeedingReview.length)" label="Instruction changes to confirm" tone="attention" to="/follow-ups" />

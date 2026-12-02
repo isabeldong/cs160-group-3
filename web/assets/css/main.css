@@ -56,6 +56,8 @@
   --ui-text-highlighted: var(--color-brown-950);
   --ui-text-inverted: #fff;
   --card: #fff;
+  /* Hover on white cards: brown-700 at 5% over white, as a solid colour. */
+  --card-hover: color-mix(in srgb, var(--color-brown-700) 5%, #fff);
 }
 
 html { -webkit-tap-highlight-color: transparent; }
@@ -80,7 +82,7 @@ h1 { font-weight: 600; }
 @utility tappable {
   cursor: pointer;
   transition: background-color 150ms, border-color 150ms;
-  &:hover { background-color: var(--ui-bg-muted); }
+  &:hover { background-color: var(--card-hover); }
 }
 
 /* Small section label above a group of rows. */
