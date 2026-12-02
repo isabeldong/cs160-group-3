@@ -56,8 +56,8 @@
   --ui-text-highlighted: var(--color-brown-950);
   --ui-text-inverted: #fff;
   --card: #fff;
-  /* Hover on white cards: brown-700 at 5% over white, as a solid colour. */
-  --card-hover: color-mix(in srgb, var(--color-brown-700) 5%, #fff);
+  /* Hover on white cards: the light brown (brown-100) at 60% over white, as a solid colour. */
+  --card-hover: color-mix(in srgb, var(--color-brown-100) 60%, #fff);
 }
 
 html { -webkit-tap-highlight-color: transparent; }

@@ -68,9 +68,9 @@ useHead({ title: 'Overview' })
         <span class="text-sm text-muted">checked in today</span>
       </p>
       <div class="grid gap-2 sm:grid-cols-3 sm:gap-3">
-        <StatTile :value="String(store.shiftsNeedingAttention().length)" label="Shifts need coverage (7 days)" tone="danger" to="/coverage" />
-        <StatTile :value="String(store.openIssues.length)" label="Open delivery problems" tone="danger" to="/follow-ups" />
-        <StatTile :value="String(store.recipientsNeedingReview.length)" label="Instruction changes to confirm" tone="attention" to="/follow-ups" />
+        <StatTile :value="String(store.shiftsNeedingAttention().length)" label="Uncovered shifts" tone="danger" to="/coverage" />
+        <StatTile :value="String(store.openIssues.length)" label="Open problems" tone="danger" to="/follow-ups" />
+        <StatTile :value="String(store.recipientsNeedingReview.length)" label="Changes to confirm" tone="attention" to="/follow-ups" />
       </div>
 
       <SectionTitle title="Today's routes" :trailing="`${today.length} route${today.length === 1 ? '' : 's'}`" />
