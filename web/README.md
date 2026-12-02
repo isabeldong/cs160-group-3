@@ -17,7 +17,7 @@ Sign in with the demo accounts (`jordan@demo.org` volunteer, `dana@demo.org` coo
 
 1. Import the repository in Vercel.
 2. Set **Root Directory** to `web`. Vercel detects Nuxt and fills in the build settings.
-3. Optional: add `ANTHROPIC_API_KEY` under **Environment Variables** to turn on AI drafting.
+3. Optional: add `OPENROUTER_API_KEY` under **Environment Variables** to turn on AI drafting.
 4. In Supabase, go to **Authentication → URL Configuration**. Set the **Site URL** to the Vercel domain and add it to **Redirect URLs**, so sign-up confirmation links come back to the site.
 
 The site is a client-rendered app (`ssr: false`). Data comes straight from Supabase under row-level security. The only server code is `server/api/draft.post.ts`, which Vercel runs as a function.

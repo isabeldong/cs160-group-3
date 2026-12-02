@@ -27,9 +27,11 @@ export default defineNuxtConfig({
   components: [{ path: '~/components', pathPrefix: false }],
 
   runtimeConfig: {
-    // Server-only, read at runtime. Set ANTHROPIC_API_KEY (or NUXT_ANTHROPIC_API_KEY) in Vercel
+    // Server-only, read at runtime. Set OPENROUTER_API_KEY (or NUXT_OPENROUTER_API_KEY) in Vercel
     // to turn on AI drafting of instructions; without it the app uses the rules-based drafter.
-    anthropicApiKey: '',
+    // OPENROUTER_MODEL (or NUXT_OPENROUTER_MODEL) picks the model; default anthropic/claude-opus-5.5.
+    openrouterApiKey: '',
+    openrouterModel: '',
     public: {
       // Publishable keys, safe in the browser: row-level security protects the data.
       // Override with NUXT_PUBLIC_SUPABASE_URL / NUXT_PUBLIC_SUPABASE_KEY.
