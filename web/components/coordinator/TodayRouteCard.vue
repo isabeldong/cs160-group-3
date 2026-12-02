@@ -14,7 +14,7 @@ const review = computed(() => (route.value ? store.stops(route.value).filter(nee
     <div class="flex items-start gap-3">
       <div class="flex flex-1 flex-col gap-1">
         <p class="font-semibold">{{ routeTitle(route) }}</p>
-        <p v-if="volunteer" class="flex items-center gap-1.5 text-sm"><Avatar :initials="initials(volunteer.name)" :size="22" />{{ volunteer.name }}</p>
+        <p v-if="volunteer" class="flex items-center gap-1.5 text-sm"><Avatar :initials="initials(volunteer.name)" :size="22" />{{ volunteer.name }}<PersonNoteIcon :person="volunteer" /></p>
         <p v-else class="text-sm font-semibold text-error">No volunteer assigned</p>
       </div>
       <Pill v-if="shift.completedAt" text="Finished" icon="i-lucide-flag" tone="confirmed" />

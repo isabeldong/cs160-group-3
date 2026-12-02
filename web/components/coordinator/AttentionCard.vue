@@ -20,11 +20,11 @@ const availableThatDay = (p: Person) => isAvailableOn(p, props.shift.date)
     <template v-if="cov === 'awaitingApproval' && claimant">
       <p class="flex items-center gap-2.5 text-sm">
         <Avatar :initials="initials(claimant.name)" :size="32" tone="pending" />
-        <span><strong>{{ shortName(claimant.name) }}</strong> offered to cover<template v-if="volunteer"> for {{ shortName(volunteer.name) }}</template></span>
+        <span class="flex items-center gap-1.5"><span><strong>{{ shortName(claimant.name) }}</strong> offered to cover<template v-if="volunteer"> for {{ shortName(volunteer.name) }}</template></span><PersonNoteIcon :person="claimant" /></span>
       </p>
       <p :class="['flex items-center gap-1 text-xs', availableThatDay(claimant) ? 'text-success' : 'text-warning']">
         <UIcon :name="availableThatDay(claimant) ? 'i-lucide-circle-check' : 'i-lucide-circle-alert'" class="size-3.5" />
-        {{ availableThatDay(claimant) ? 'Marked available that day' : 'Not usually available that day' }}
+        {{ availableThatDay(claimant) ? 'Available' : 'Not usually available' }}
       </p>
     </template>
     <p v-else-if="cov === 'swapRequested' && volunteer" class="text-sm"><strong>{{ shortName(volunteer.name) }}</strong> asked to swap out.</p>
@@ -40,7 +40,7 @@ const availableThatDay = (p: Person) => isAvailableOn(p, props.shift.date)
     </div>
     <BigButton v-else-if="cov === 'swapRequested'" kind="secondary" icon="i-lucide-user-plus" @click="emit('assign')">Find a replacement</BigButton>
     <template v-else-if="cov === 'open'">
-      <p class="text-sm text-muted">{{ free.length ? `${free.length} volunteer${free.length === 1 ? '' : 's'} marked available: ${free.map((p) => firstName(p.name)).join(', ')}` : 'No one has marked this day as available.' }}</p>
+      <p class="flex items-center gap-1.5 text-sm text-muted"><UIcon name="i-lucide-users" class="size-4" />{{ free.length ? free.map((p) => firstName(p.name)).join(', ') : 'No one available' }}</p>
       <BigButton icon="i-lucide-user-plus" @click="emit('assign')">Assign a volunteer</BigButton>
     </template>
   </AppCard>

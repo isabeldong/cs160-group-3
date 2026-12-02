@@ -37,8 +37,8 @@ useHead(() => ({ title: route.value && shift.value ? `${routeName(route.value)} 
         <template v-if="volunteer">
           <Avatar :initials="initials(volunteer.name)" :size="36" />
           <div class="min-w-0 flex-1">
-            <p class="font-medium text-highlighted">{{ volunteer.name }}</p>
-            <p class="text-sm text-muted">{{ volunteer.phone || 'No phone on file' }}</p>
+            <p class="flex items-center gap-1.5 font-medium text-highlighted">{{ volunteer.name }}<PersonNoteIcon :person="volunteer" /></p>
+            <p class="text-sm text-muted">{{ volunteer.phone || 'No phone' }}</p>
           </div>
           <UButton v-if="phoneLink(volunteer.phone)" :to="phoneLink(volunteer.phone)!" icon="i-lucide-phone" label="Call" color="neutral" variant="outline" size="sm" />
         </template>

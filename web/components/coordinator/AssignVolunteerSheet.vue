@@ -45,10 +45,9 @@ function assign(p: Person | null) {
           <div v-for="p in sec.people" :key="p.id" class="flex items-center gap-3 px-4 py-3">
             <Avatar :initials="initials(p.name)" :size="36" />
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span class="font-medium text-highlighted">{{ p.name }}</span>
-              <span class="text-xs text-muted">{{ p.phone || 'No phone on file' }} · {{ store.shiftCount(p.id, shift.date) }} shift{{ store.shiftCount(p.id, shift.date) === 1 ? '' : 's' }} this week</span>
+              <span class="flex items-center gap-1.5 font-medium text-highlighted">{{ p.name }}<PersonNoteIcon :person="p" /></span>
+              <span class="text-xs text-muted">{{ p.phone || 'No phone' }} · {{ store.shiftCount(p.id, shift.date) }} this week</span>
               <span v-if="availabilityNoteOn(p, shift.date)" class="flex items-center gap-1 text-xs text-warning"><UIcon name="i-lucide-clock" class="size-3.5" />{{ availabilityNoteOn(p, shift.date) }}</span>
-              <span v-if="p.availabilityNote" class="text-xs text-muted">{{ p.availabilityNote }}</span>
             </div>
             <UButton v-if="phoneLink(p.phone)" :to="phoneLink(p.phone)!" icon="i-lucide-phone" :aria-label="`Call ${p.name}`" color="neutral" variant="ghost" />
             <UBadge v-if="shift.volunteerID === p.id" label="Assigned" color="success" variant="subtle" class="ring-0" />
@@ -56,7 +55,7 @@ function assign(p: Person | null) {
           </div>
         </div>
       </section>
-      <UButton v-if="shift.volunteerID" label="Remove volunteer and mark the route open" icon="i-lucide-user-minus" color="error" variant="ghost" class="self-start" @click="assign(null)" />
+      <UButton v-if="shift.volunteerID" label="Unassign" icon="i-lucide-user-minus" color="error" variant="ghost" class="self-start" @click="assign(null)" />
     </div>
   </Sheet>
 </template>

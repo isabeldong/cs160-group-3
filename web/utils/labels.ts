@@ -54,3 +54,16 @@ export const guidelines: { icon: string; text: string }[] = [
   { icon: 'i-lucide-messages-square', text: 'Unsure about an instruction? Ask the coordinator instead of guessing.' },
 ]
 
+
+/** An icon that hints at what a volunteer's free-text note is about. The note itself goes in a tooltip. */
+export function noteIcon(note: string): string {
+  const n = note.toLowerCase()
+  if (/\b(bike|bikes|biking|bicycle|cycl)/.test(n)) return 'i-lucide-bike'
+  if (/\b(walk|walks|walking|on foot)\b/.test(n)) return 'i-lucide-footprints'
+  if (/\b(bus|bart|transit|train)\b/.test(n)) return 'i-lucide-bus'
+  if (/\b(car|drive|drives|driving|van)\b/.test(n)) return 'i-lucide-car'
+  if (/\b(away|vacation|travel|out of town|traveling)\b/.test(n)) return 'i-lucide-plane'
+  if (/\b(prefer|prefers|route|routes|area|neighborhood|berkeley|oakland)\b/.test(n)) return 'i-lucide-map-pin'
+  if (/\b(before|after|morning|afternoon|noon|am|pm)\b/.test(n)) return 'i-lucide-clock'
+  return 'i-lucide-sticky-note'
+}

@@ -36,11 +36,11 @@ export function makeSampleData(now = new Date(), existingIDs: Record<string, str
 
   // MARK: People
   const dana = person('Dana Reyes', DEMO.coordinatorEmail, '(510) 555-0142', 'coordinator')
-  const jordan = person('Jordan Lee', DEMO.volunteerEmail, '(510) 555-0118', 'volunteer', [2, 4, 6, 7], 'Prefers North Berkeley routes.', { 7: 'Before noon' })
+  const jordan = person('Jordan Lee', DEMO.volunteerEmail, '(510) 555-0118', 'volunteer', [2, 4, 6, 7], 'North Berkeley', { 7: 'Before noon' })
   const sam = person('Sam Patel', 'sam@demo.org', '(510) 555-0163', 'volunteer', [3, 5, 7])
-  const priya = person('Priya Nair', 'priya@demo.org', '(510) 555-0177', 'volunteer', [2, 3, 4, 5, 6], 'Away Dec 20 – Jan 3.')
+  const priya = person('Priya Nair', 'priya@demo.org', '(510) 555-0177', 'volunteer', [2, 3, 4, 5, 6], 'Away Dec 20 – Jan 3')
   const marcus = person('Marcus Chen', 'marcus@demo.org', '(510) 555-0109', 'volunteer', [2, 3, 4])
-  const elena = person('Elena García', 'elena@demo.org', '(510) 555-0185', 'volunteer', [3, 4, 5, 6], 'Delivers by bike — shorter routes work best.', { 6: 'After 10:30' })
+  const elena = person('Elena García', 'elena@demo.org', '(510) 555-0185', 'volunteer', [3, 4, 5, 6], 'Bikes, short routes only', { 6: 'After 10:30' })
   const tom = person('Tom Becker', 'tom@demo.org', '(510) 555-0131', 'volunteer', [1, 2, 7])
 
   // MARK: Recipients
